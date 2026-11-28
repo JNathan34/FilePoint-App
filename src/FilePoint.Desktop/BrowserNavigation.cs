@@ -29,13 +29,13 @@ internal partial class BrowserWindow
         internal BrowserLocation? Location { get; } = location;
         internal bool ChildrenLoaded { get; set; }
         internal bool Loading { get; set; }
-        internal Image Icon { get; } = new() { Width = 21, Height = 21, Margin = new Thickness(0, 0, 5, 0), Source = BrowserIcons.Place(symbol) };
+        internal Image Icon { get; } = new() { Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Source = BrowserIcons.Place(symbol) };
         internal void SetHeader()
         {
             var panel = new DockPanel();
             Icon.Margin = new Thickness(0);
-            panel.Children.Add(new Border { Child = Icon, Background = new SolidColorBrush(Color.FromArgb(80, 8, 15, 21)), CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 5, 0) });
-            panel.Children.Add(new TextBlock { Text = label, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            panel.Children.Add(new Border { Child = Icon, Background = Brushes.Transparent, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 5, 0) });
+            panel.Children.Add(new TextBlock { Text = label, FontSize = 16, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
             Header = panel; Tag = Location; ToolTip = Location?.Address;
             AutomationProperties.SetName(this, label);
         }
@@ -394,17 +394,25 @@ internal partial class BrowserWindow
     private Button HomeCard(HomeTile tile)
     {
         var panel = new DockPanel();
-        panel.Children.Add(new Image { Source = BrowserIcons.Place(tile.Symbol), Width = 36, Height = 36, Margin = new Thickness(0, 0, 13, 0), VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(new Image { Source = BrowserIcons.Place(tile.Symbol), Width = 40, Height = 40, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = tile.Name, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis });
+        text.Children.Add(new TextBlock { Text = tile.Name, FontSize = 16, TextTrimming = TextTrimming.CharacterEllipsis });
         if (tile.Used is { } used)
-            text.Children.Add(new ProgressBar { Value = used, Height = 4, Maximum = 100, Margin = new Thickness(0, 7, 0, 5), Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Foreground = new SolidColorBrush(Color.FromRgb(33, 150, 243)), BorderThickness = new Thickness(0), MaxWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, Width = 180 });
-        if (tile.Detail is not null) text.Children.Add(new TextBlock { Text = tile.Detail, FontSize = 12, Foreground = (Brush)FindResource("MutedBrush"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, tile.Used.HasValue ? 0 : 5, 0, 0) });
+            text.Children.Add(new ProgressBar { Value = used, Height = 6, Maximum = 100, Margin = new Thickness(0, 7, 0, 5), Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Foreground = new SolidColorBrush(Color.FromRgb(33, 150, 243)), BorderThickness = new Thickness(0), MaxWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, Width = 192 });
+        if (tile.Detail is not null) text.Children.Add(new TextBlock { Text = tile.Detail, FontSize = 13, Foreground = (Brush)FindResource("MutedBrush"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, tile.Used.HasValue ? 0 : 5, 0, 0) });
         panel.Children.Add(text);
         var button = new Button { Content = panel, Style = (Style)FindResource("HomeCard"), ToolTip = tile.Location.Address };
         AutomationProperties.SetName(button, tile.Name);
         button.Click += async (_, _) => { if (tile.Location.IsServerHome && !storage.Connected) ConnectServer(button, new RoutedEventArgs()); else await Navigate(tile.Location); };
         return button;
+    }
+
+    private void DashboardScrolled(object sender, ScrollChangedEventArgs args)
+    {
+        if (args.VerticalChange == 0) return;
+        foreach (var panel in new[] { HomeDrives, HomeFolders, HomeServers, HomeNetworks })
+            foreach (var card in panel.Children.OfType<Button>())
+                if (card.Template.FindName("Card", card) is GlassBorder backdrop) backdrop.InvalidateVisual();
     }
 
     private void DashboardSizeChanged(object sender, SizeChangedEventArgs args) => ResizeHomeCards();
@@ -526,17 +534,18 @@ internal partial class BrowserWindow
         bool glass = appearance.Transparency && !SystemParameters.HighContrast;
         foreach (var pair in new[]
         {
-            ("SurfaceBrush", glass ? "#AD0E171E" : "#1B242B"), ("ContentBrush", glass ? "#760E171E" : "#1B242B"),
-            ("SidebarBrush", glass ? "#70080F15" : "#111D25"), ("FieldBrush", glass ? "#26FFFFFF" : "#343F46"), ("StatusBrush", glass ? "#880E171E" : "#1B242B")
+            ("SurfaceBrush", glass ? "#70080F15" : "#1B242B"), ("ContentBrush", glass ? "#29070D12" : "#1B242B"),
+            ("SidebarBrush", glass ? "#70080F15" : "#111D25"), ("FieldBrush", glass ? "#26FFFFFF" : "#343F46"), ("StatusBrush", glass ? "#70080F15" : "#1B242B")
         }) Resources[pair.Item1] = (Brush)new BrushConverter().ConvertFromString(pair.Item2)!;
         WallpaperImage.Visibility = WallpaperShade.Visibility = appearance.Wallpaper && !SystemParameters.HighContrast ? Visibility.Visible : Visibility.Collapsed;
-        if (!appearance.Wallpaper || SystemParameters.HighContrast) return;
+        if (!appearance.Wallpaper || SystemParameters.HighContrast) { RefreshGlassWallpaper(); return; }
         try
         {
             string path = appearance.CustomWallpaper ?? Path.Combine(AppContext.BaseDirectory, "Assets", "Wallpaper.jpg");
             using var stream = File.OpenRead(path);
             var image = new BitmapImage(); image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad; image.DecodePixelWidth = 1600; image.StreamSource = stream; image.EndInit(); image.Freeze();
             WallpaperImage.Source = image;
+            RefreshGlassWallpaper();
         }
         catch (Exception error) when (error is IOException or NotSupportedException or UnauthorizedAccessException)
         { WallpaperImage.Visibility = WallpaperShade.Visibility = Visibility.Collapsed; SetStatus("The background image couldn’t be opened."); }

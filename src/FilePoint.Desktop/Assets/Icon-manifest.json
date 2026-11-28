@@ -1122,6 +1122,36 @@
       "name": "Icon-vuejs-vuejs-original.png",
       "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg",
       "sha256": "26104c6fc7aec420aeeafa1a19147b53e2accc3849bd457e9a833f10319729a0"
+    },
+    {
+      "name": "Place-backup.ico",
+      "url": "FilePoint server configured backup folder.ico",
+      "sha256": "f8c0f342b15cc9b3d36694ddf80271bab429a2fec0469c1a4b7dd83a5232c22f"
+    },
+    {
+      "name": "Place-documents.ico",
+      "url": "FilePoint server configured documents folder.ico",
+      "sha256": "f9846fd4106acb8bff852237ba695766496d5a2d7df91b96feda91f73a6a38b0"
+    },
+    {
+      "name": "Place-downloads.ico",
+      "url": "FilePoint server configured downloads folder.ico",
+      "sha256": "421bc16bf0b40d9ec1a88e4d5d722cea4c1c670edf893479fc021c4b844f32ac"
+    },
+    {
+      "name": "Place-drive.ico",
+      "url": "FilePoint server configured drive folder.ico",
+      "sha256": "4f5687ce99a6772da5109f13ecdc17142d7a5dd18fd43b5fb78639d13325f166"
+    },
+    {
+      "name": "Place-gallery.ico",
+      "url": "FilePoint server configured gallery folder.ico",
+      "sha256": "93cca279362d287722452884a57a332294af704293c41d0a4bada8e082ba4295"
+    },
+    {
+      "name": "Place-media.ico",
+      "url": "FilePoint server configured media folder.ico",
+      "sha256": "932260675a50894e724910054d01e3ccc9590dfabf4fdcaf7bf5ebd59a19e677"
     }
   ],
   "credits": "Office artwork: Icons8. Language logos: Devicon (MIT). Device artwork: FilePoint Web. Symbols: Material Symbols (Apache-2.0)."

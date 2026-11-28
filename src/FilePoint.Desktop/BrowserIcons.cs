@@ -56,9 +56,13 @@ internal static class BrowserIcons
     internal static ImageSource Place(string name) => name switch
     {
         "computer" or "phone" or "camera" or "printer" or "device" => AssetImage("Icon-device-" + name + ".ico", 40),
-        "network_drive" or "dns" or "optical_drive" or "hard_drive" => Symbol("hard_drive", "#AAB5BB"),
-        "usb" => Symbol("usb", "#AAB5BB"),
-        "video" => Symbol("movie"),
+        "network_drive" or "dns" or "optical_drive" or "hard_drive" => AssetImage("Place-drive.ico", 48),
+        "article" => AssetImage("Place-documents.ico", 44),
+        "download" => AssetImage("Place-downloads.ico", 44),
+        "image" => AssetImage("Place-gallery.ico", 44),
+        "backup" => AssetImage("Place-backup.ico", 44),
+        "usb" => AssetImage("Icon-device-usb.ico", 40),
+        "video" => AssetImage("Place-media.ico", 44),
         _ => Symbol(name)
     };
 
@@ -79,7 +83,11 @@ internal static class BrowserIcons
 
     internal static ImageSource For(BrowserEntry entry)
     {
-        if (entry.IsDirectory) return Place("folder");
+        if (entry.IsDirectory) return Place(entry.Name.ToLowerInvariant() switch
+        {
+            "documents" => "article", "downloads" => "download", "gallery" or "pictures" => "image",
+            "media" or "videos" => "video", "backup" => "backup", _ => "folder"
+        });
         var spec = SpecFor(entry.Name);
         if (spec?.Asset is { } asset)
         {

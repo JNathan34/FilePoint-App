@@ -281,6 +281,7 @@ internal static class Program
                     more.ContextMenu.IsOpen = false;
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     Check(((SolidColorBrush)window.FindResource("ContentBrush")).Color.A == 255, "Transparency can be turned off without changing the layout");
+                    Check(window.Resources["GlassWallpaper"] is null, "Opaque appearance removes the glass backdrop");
                     Check(File.Exists(Path.Combine(root, "appearance.json")), "Appearance preferences save to the configured local file");
                     more.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     more.ContextMenu.Items.OfType<MenuItem>().Single(item => item.Header.ToString() == "Transparency effects").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -300,6 +301,9 @@ internal static class Program
                         if (!condition()) throw new InvalidOperationException("The expected UI navigation did not finish.");
                     }
                 }
+                Check(window.FontFamily.Source.Contains("#Roboto", StringComparison.Ordinal) &&
+                    new Typeface(window.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal).TryGetGlyphTypeface(out var face) && face.FamilyNames.Values.Any(name => name.Contains("Roboto", StringComparison.Ordinal)),
+                    "FilePoint Web Roboto font resolves from bundled resources");
                 Check(((Button)window.FindName("SettingsButton")).IsVisible, "Visible Settings gear beside Search");
                 var settingsPreferences = new UpdatePreferences(Path.Combine(root, "update-ui.json"));
                 using (var settings = new SettingsScope(new UpdateWindow(window,

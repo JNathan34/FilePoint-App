@@ -58,14 +58,14 @@ async function main() {
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
-  for (const name of (await fs.readdir(assets)).filter(name => /^Icon-device-.*\.ico$/.test(name))) {
+  for (const name of (await fs.readdir(assets)).filter(name => /^(Icon-device-|Place-).*\.ico$/.test(name))) {
     const bytes = await fs.readFile(path.join(assets, name));
-    manifest.assets.push({ name, url: '/__foldericons/device-icon?kind=' + name.slice(12, -4), sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
+    manifest.assets.push({ name, url: name.startsWith('Place-') ? 'FilePoint server configured ' + name.slice(6, -4) + ' folder.ico' : '/__foldericons/device-icon?kind=' + name.slice(12, -4), sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
   }
   await fs.writeFile(path.join(assets, 'Icon-devicon-LICENSE.txt'), await get('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/LICENSE'));
   manifest.assets.sort((a, b) => a.name.localeCompare(b.name));
   await fs.writeFile(path.join(assets, 'Icon-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  const files = ['Icon-manifest.json', 'Icon-devicon-LICENSE.txt', ...manifest.assets.map(asset => asset.name)];
+  const files = ['Icon-manifest.json', 'Icon-devicon-LICENSE.txt', 'Roboto-normal.ttf', 'Roboto-medium.ttf', 'Roboto-bold.ttf', 'Roboto-LICENSE.txt', ...manifest.assets.map(asset => asset.name)];
   const include = '<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">\n' + files.map(name => `  <File Source="$(var.PublishDir)\\Assets\\${name}" />`).join('\n') + '\n</Include>\n';
   await fs.writeFile(path.join(root, 'installer/IconAssets.wxi'), include);
   console.log(`Bundled ${manifest.assets.length} artwork files; ${Object.keys(manifest.extensions).length} extensions and ${Object.keys(manifest.names).length} filename rules.`);

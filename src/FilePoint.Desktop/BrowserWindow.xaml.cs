@@ -52,7 +52,8 @@ internal partial class BrowserWindow : Window
         view.Filter = item => ((BrowserEntry)item).Name.Contains(SearchBox.Text, StringComparison.OrdinalIgnoreCase);
         FilesGrid.ItemsSource = view;
         BuildSidebar();
-        SizeChanged += (_, _) => UpdateExplorerLayout();
+        SizeChanged += (_, _) => { UpdateExplorerLayout(); glassTimer.Stop(); glassTimer.Start(); };
+        glassTimer.Tick += (_, _) => { glassTimer.Stop(); RefreshGlassWallpaper(); };
         FilesGrid.SizeChanged += (_, _) => UpdateFileColumns();
         Loaded += async (_, _) => { if (restoreSession) StartUpdates(); ApplyAppearance(); AddTab(BrowserLocation.DesktopHome); if (restoreSession) await RestoreConnection(); };
         refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if (operation is null && !closed) await LoadFolder(); };
@@ -64,7 +65,7 @@ internal partial class BrowserWindow : Window
                 StatusText.Text = "Cancel or finish the transfer before closing FilePoint Desktop.";
                 return;
             }
-            closed = true; updateTimer.Stop();
+            closed = true; updateTimer.Stop(); glassTimer.Stop();
             navigationCancellation.Cancel(); artworkLoading?.Cancel();
             loading?.Cancel(); preview?.Cancel();
             watcher?.Dispose(); refreshTimer.Stop();

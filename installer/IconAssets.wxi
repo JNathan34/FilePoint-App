@@ -47,4 +47,14 @@
   <File Source="$(var.PublishDir)\Assets\Icon-swift-swift-original.png" />
   <File Source="$(var.PublishDir)\Assets\Icon-typescript-typescript-original.png" />
   <File Source="$(var.PublishDir)\Assets\Icon-vuejs-vuejs-original.png" />
+  <File Source="$(var.PublishDir)\Assets\Place-backup.ico" />
+  <File Source="$(var.PublishDir)\Assets\Place-documents.ico" />
+  <File Source="$(var.PublishDir)\Assets\Place-downloads.ico" />
+  <File Source="$(var.PublishDir)\Assets\Place-drive.ico" />
+  <File Source="$(var.PublishDir)\Assets\Place-gallery.ico" />
+  <File Source="$(var.PublishDir)\Assets\Place-media.ico" />
+  <File Source="$(var.PublishDir)\Assets\Roboto-normal.ttf" />
+  <File Source="$(var.PublishDir)\Assets\Roboto-medium.ttf" />
+  <File Source="$(var.PublishDir)\Assets\Roboto-bold.ttf" />
+  <File Source="$(var.PublishDir)\Assets\Roboto-LICENSE.txt" />
 </Include>
