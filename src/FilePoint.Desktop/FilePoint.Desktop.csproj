@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>FilePoint.Desktop</AssemblyName>
     <ApplicationIcon>Assets\FilePoint.ico</ApplicationIcon>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
     <Product>FilePoint Desktop</Product>
     <Description>Full FilePoint file manager for local and server files.</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
