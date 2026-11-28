@@ -13,6 +13,23 @@ internal sealed class GlassBorder : Border
         nameof(Backdrop), typeof(ImageSource), typeof(GlassBorder),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public ImageSource? Backdrop { get => (ImageSource?)GetValue(BackdropProperty); set => SetValue(BackdropProperty, value); }
+    private Rect paintedArea = Rect.Empty;
+    private Size paintedScene;
+
+    public GlassBorder()
+    {
+        Loaded += (_, _) => LayoutUpdated += CheckBackdropPosition;
+        Unloaded += (_, _) => LayoutUpdated -= CheckBackdropPosition;
+    }
+
+    private void CheckBackdropPosition(object? sender, EventArgs args)
+    {
+        if (!IsVisible || Backdrop is null || Window.GetWindow(this)?.Content is not FrameworkElement scene) return;
+        var area = new Rect(TranslatePoint(new Point(), scene), RenderSize);
+        // Moving a panel does not invalidate its retained drawing. Parent panels
+        // also finish positioning children after their first OnRender call.
+        if (area != paintedArea || scene.RenderSize != paintedScene) InvalidateVisual();
+    }
 
     protected override void OnRender(DrawingContext drawing)
     {
@@ -20,6 +37,7 @@ internal sealed class GlassBorder : Border
             scene.ActualWidth > 0 && scene.ActualHeight > 0)
         {
             var origin = TranslatePoint(new Point(), scene);
+            paintedArea = new Rect(origin, RenderSize); paintedScene = scene.RenderSize;
             var brush = new ImageBrush(image)
             {
                 ViewboxUnits = BrushMappingMode.RelativeToBoundingBox,

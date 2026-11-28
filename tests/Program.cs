@@ -187,6 +187,7 @@ internal static class Program
         {
             try
             {
+                await GlassBackdropTests.Run(window);
                 await ServerSignInTests.WorkerArtwork();
                 await SidebarTests.Run(Path.Combine(root, "sidebar-home.json"));
                 int editorSnapshot = Array.IndexOf(args, "--render-home-editor");
