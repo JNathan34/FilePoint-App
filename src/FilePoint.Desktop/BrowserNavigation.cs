@@ -37,7 +37,7 @@ internal partial class BrowserWindow
             Icon.Margin = new Thickness(0);
             panel.Children.Add(new Border { Child = Icon, Background = Brushes.Transparent, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 5, 0) });
             panel.Children.Add(new TextBlock { Text = label, FontSize = 16, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
-            Header = panel; Tag = Location; ToolTip = Location?.Address;
+            Header = panel; Tag = Location;
             AutomationProperties.SetName(this, label);
         }
     }
@@ -340,7 +340,6 @@ internal partial class BrowserWindow
             var target = part;
             var button = CrumbButton(Label(part), part == ancestors[0] ? "computer" : null);
             button.Tag = part;
-            button.ToolTip = part.Address;
             button.Click += async (_, _) => await Navigate(target);
             Breadcrumbs.Children.Add(button);
             if (part != displayed[^1]) Chevron();

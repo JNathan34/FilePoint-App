@@ -6,7 +6,7 @@
             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DockPanel>
     </DataTemplate>
     <DataTemplate x:Key="HomeCardTemplate">
-        <DockPanel Margin="3,6" ToolTip="{Binding Address}">
+        <DockPanel Margin="3,6">
             <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Visible,Mode=TwoWay}" VerticalAlignment="Center"
                       Margin="0,0,10,0" AutomationProperties.Name="{Binding DisplayName}" ToolTip="Show on Home" />
             <local:IconImage Symbol="{Binding Symbol}" Width="26" Height="26" Margin="2,0,12,0" DockPanel.Dock="Left" Tint="{DynamicResource AccentTextBrush}" />

@@ -197,7 +197,7 @@ internal partial class BrowserWindow
 
     private Button HomeCard(HomeShortcut item)
     {
-        var button = new Button { Content = HomeCardContent(item), Style = (Style)FindResource("HomeCard"), ToolTip = item.Address };
+        var button = new Button { Content = HomeCardContent(item), Style = (Style)FindResource("HomeCard") };
         if (homeLayout.CompactCards) { button.MinHeight = 66; button.Padding = new Thickness(10, 8, 10, 8); }
         AutomationProperties.SetName(button, item.DisplayName);
         button.Click += async (_, _) =>
