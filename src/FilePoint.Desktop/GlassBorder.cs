@@ -18,7 +18,13 @@ internal sealed class GlassBorder : Border
 
     public GlassBorder()
     {
-        Loaded += (_, _) => LayoutUpdated += CheckBackdropPosition;
+        Loaded += (_, _) =>
+        {
+            LayoutUpdated += CheckBackdropPosition;
+            // Loaded follows the first parent layout, so repaint even when no
+            // further layout update occurs after a new Home card is attached.
+            InvalidateVisual();
+        };
         Unloaded += (_, _) => LayoutUpdated -= CheckBackdropPosition;
     }
 

@@ -39,8 +39,8 @@ internal static class GlassBackdropTests
         }
         async Task Settle()
         {
-            window.UpdateLayout(); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-            window.UpdateLayout(); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         }
     }
 
