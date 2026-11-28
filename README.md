@@ -42,8 +42,8 @@ Choose your processor below. **x64** is the usual choice for Intel and AMD PCs; 
 
 | Windows | Installer | Portable |
 | --- | --- | --- |
-| **x64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.1-x64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.1-x64.zip) |
-| **ARM64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.1-arm64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.1-arm64.zip) |
+| **x64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.2-x64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.2-x64.zip) |
+| **ARM64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.2-arm64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.5.2-arm64.zip) |
 
 Run the MSI and open **FilePoint Desktop** from Start. For the portable version, extract the entire ZIP and run `FilePoint.Desktop.exe`; keep its `Assets` folder alongside it. No separate .NET installation is needed. SHA-256 checksums are included with the [release](https://github.com/JNathan34/FilePoint-App/releases/latest).
 
@@ -75,12 +75,12 @@ Open the **Settings gear beside Search > Update and restart** to update the inst
 
 ## Make Home your own
 
-Click **Customise Home** on Home, or choose it from **More**.
+Open the **Settings** cog, then choose **Customise Home**.
 
 - Create, rename, hide, collapse and reorder sections.
 - Choose which drives and folders appear, rename cards, and move them between sections.
 - Drag cards to arrange them; drag section headings to change their order. Right-click menus and editor buttons provide the same controls.
-- Pin local folders with **Pin folder**, or right-click a local/server folder and choose **Pin folder to Home**. **More > Pin current folder to Home** pins the folder you are browsing.
+- Pin local folders with **Settings > Pin folder**, or right-click a local/server folder and choose **Pin folder to Home**. **More > Pin current folder to Home** pins the folder you are browsing.
 - Choose card density and columns, show or hide details and capacity bars, and include disconnected drives.
 
 Layouts save on this PC. Server pins appear only for the account they belong to. The editor has **Save changes**, **Cancel** and **Reset layout**; reset keeps pinned folders. Moving cards reorganises Home shortcuts.

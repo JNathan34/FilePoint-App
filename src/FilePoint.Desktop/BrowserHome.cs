@@ -161,15 +161,7 @@ internal partial class BrowserWindow
     {
         if (closed || HomeSections is null) return;
         HomeSections.Children.Clear(); homePanels.Clear(); homeCards.Clear();
-        var header = new DockPanel { Margin = new Thickness(0, 0, 16, 16), LastChildFill = true };
-        var tools = new StackPanel { Orientation = Orientation.Horizontal };
-        var pin = new Button { Content = "Pin folder…", Style = (Style)FindResource("QuietButton"), Margin = new Thickness(0, 0, 8, 0) };
-        pin.Click += (_, _) => PinLocalHomeFolder(homeLayout.Destination("folders").Id);
-        var edit = new Button { Content = "Customise Home", Style = (Style)FindResource("QuietButton") };
-        AutomationProperties.SetName(edit, "Customise Home"); edit.Click += (_, _) => CustomiseHome();
-        tools.Children.Add(pin); tools.Children.Add(edit); DockPanel.SetDock(tools, Dock.Right); header.Children.Add(tools);
-        header.Children.Add(new TextBlock { Text = "Home", FontSize = 20, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        HomeSections.Children.Add(header);
+        HomeSections.Children.Add(new TextBlock { Text = "Home", FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 16, 16) });
         if (homeCatalogLoading) HomeSections.Children.Add(new TextBlock { Text = "Refreshing server folders…", Foreground = (Brush)FindResource("MutedBrush"), Margin = new Thickness(0, 0, 0, 10) });
         if (homeMessage is { Length: > 0 }) HomeSections.Children.Add(new TextBlock { Text = homeMessage, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("MutedBrush"), Margin = new Thickness(0, 0, 16, 12) });
         foreach (var section in homeLayout.Sections.Where(section => section.Visible))
@@ -199,7 +191,7 @@ internal partial class BrowserWindow
                 panel.Children.Add(new TextBlock { Text = "Drop cards here, or pin a folder.", Foreground = (Brush)FindResource("MutedBrush"), Margin = new Thickness(0, 0, 0, 14) });
             block.Children.Add(panel); EnableHomeDrop(block, section.Id); HomeSections.Children.Add(block);
         }
-        if (!homeLayout.Sections.Any(section => section.Visible)) HomeSections.Children.Add(new TextBlock { Text = "All sections are hidden. Use Customise Home to show them again.", TextWrapping = TextWrapping.Wrap });
+        if (!homeLayout.Sections.Any(section => section.Visible)) HomeSections.Children.Add(new TextBlock { Text = "All sections are hidden. Open Settings > Customise Home to show them again.", TextWrapping = TextWrapping.Wrap });
         ResizeHomeCards();
     }
 

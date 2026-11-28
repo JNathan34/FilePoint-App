@@ -53,6 +53,10 @@ internal partial class BrowserWindow
             updatePreferences.Configure(enabled);
             if (enabled) { updateTimer.Start(); _ = CheckUpdates(); }
             else updateTimer.Stop();
+        }, CustomiseHome, () =>
+        {
+            string? section = HomeEditorWindow.PickSection(this, homeLayout);
+            if (section is not null) PinLocalHomeFolder(section);
         });
         showingUpdates = true;
         try

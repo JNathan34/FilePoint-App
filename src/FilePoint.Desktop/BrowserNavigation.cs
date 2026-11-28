@@ -404,7 +404,6 @@ internal partial class BrowserWindow
     private void MoreMenu(object sender, RoutedEventArgs args)
     {
         var menu = Menu((FrameworkElement)sender);
-        AddMenu(menu, "Customise Home…", CustomiseHome);
         if (!Location.IsDashboard && !Location.IsServerHome) AddMenu(menu, "Pin current folder to Home…", PinCurrentToHome);
         AddMenu(menu, "Settings and updates…", () => Dispatcher.BeginInvoke(new Action(ShowSettings)));
         AddMenu(menu, "New tab", () => NewTab(sender, args));

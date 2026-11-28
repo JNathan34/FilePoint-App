@@ -22,11 +22,12 @@ internal sealed class UpdateWindow : Window
     private readonly TextBlock lastChecked = new() { FontSize = 12, Margin = new Thickness(0, 8, 0, 0) };
     private GitHubUpdate? available;
     private bool busy;
+    private readonly StackPanel homeActions = new();
 
     internal string? InstallerPath { get; private set; }
 
     internal UpdateWindow(Window owner, GitHubUpdate? available, Action<GitHubUpdate?> report,
-        UpdatePreferences preferences, Action<bool> configure)
+        UpdatePreferences preferences, Action<bool> configure, Action? customiseHome = null, Action? pinFolder = null)
     {
         this.available = available;
         this.preferences = preferences;
@@ -40,7 +41,7 @@ internal sealed class UpdateWindow : Window
         ShowInTaskbar = false;
         Background = (Brush)FindResource("WindowBrush");
         Foreground = (Brush)FindResource("TextBrush");
-        FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
+        FontFamily = owner.FontFamily;
         FontSize = 14;
         UiTheme.StyleCaption(this);
         status.Foreground = (Brush)FindResource("MutedBrush");
@@ -48,6 +49,17 @@ internal sealed class UpdateWindow : Window
         action.Style = (Style)FindResource("PrimaryButton");
 
         var panel = new StackPanel { Margin = new Thickness(28, 24, 28, 26) };
+        if (customiseHome is not null || pinFolder is not null)
+        {
+            var home = new StackPanel();
+            home.Children.Add(new TextBlock { Text = "Home", FontSize = 21, FontWeight = FontWeights.SemiBold });
+            home.Children.Add(new TextBlock { Text = "Arrange your sections, drives and pinned folders.", TextWrapping = TextWrapping.Wrap, Foreground = status.Foreground, Margin = new Thickness(0, 6, 0, 14) });
+            AddHomeAction("Customise Home", "settings", customiseHome);
+            AddHomeAction("Pin folder…", "add", pinFolder);
+            home.Children.Add(homeActions);
+            panel.Children.Add(new Border { Child = home, Padding = new Thickness(16), CornerRadius = new CornerRadius(12), Background = (Brush)FindResource("ContentBrush"), BorderBrush = (Brush)FindResource("DividerBrush"), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 24) });
+            panel.Children.Add(new TextBlock { Text = "Updates", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) });
+        }
         panel.Children.Add(new TextBlock
         {
             Text = $"FilePoint Desktop version {GitHubUpdates.CurrentVersion}", FontSize = 12,
@@ -111,6 +123,18 @@ internal sealed class UpdateWindow : Window
             lifetime.Dispose();
         };
         SetUpdate(available);
+
+        void AddHomeAction(string label, string symbol, Action? callback)
+        {
+            if (callback is null) return;
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new IconImage { Symbol = symbol, Width = 18, Height = 18, Margin = new Thickness(0, 0, 10, 0) });
+            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+            var button = new Button { Content = row, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+            System.Windows.Automation.AutomationProperties.SetName(button, label);
+            button.Click += (_, _) => { Close(); owner.Dispatcher.BeginInvoke(callback); };
+            homeActions.Children.Add(button);
+        }
     }
 
     private async Task Check()
@@ -129,6 +153,7 @@ internal sealed class UpdateWindow : Window
             status.Text = "This is a portable copy. Download and extract the latest ZIP from Release notes, or install the MSI to enable in-app updates.";
             return;
         }
+        homeActions.IsEnabled = false;
         heading.Text = $"Updating to {update.Version}";
         status.Text = "Downloading FilePoint…";
         progress.Value = 0;
@@ -164,6 +189,7 @@ internal sealed class UpdateWindow : Window
         {
             progress.Visibility = Visibility.Collapsed;
             busy = false;
+            homeActions.IsEnabled = true;
             action.IsEnabled = true;
         }
     }
