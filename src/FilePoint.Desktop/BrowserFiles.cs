@@ -15,7 +15,18 @@ internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, 
     public string Size => IsDirectory ? "" : FormatSize(Length);
     public string Date => Modified == DateTime.MinValue ? "" : Modified.ToString("g");
     public string Glyph => IsDirectory ? "\uE8B7" : "\uE7C3";
-    public string IconColor => IsDirectory ? "#E9BC64" : "#9DC4F2";
+    public string IconLabel => System.IO.Path.GetExtension(Name).TrimStart('.').ToUpperInvariant() is { Length: > 0 } ext ? ext[..Math.Min(ext.Length, 4)] : "FILE";
+    public string IconColor => IsDirectory ? "#EDC878" : System.IO.Path.GetExtension(Name).ToLowerInvariant() switch
+    {
+        ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".svg" => "#C0A3F5",
+        ".pdf" => "#F29199",
+        ".xlsx" or ".xls" or ".csv" => "#87CBAA",
+        ".zip" or ".7z" or ".rar" or ".gz" => "#E8C381",
+        ".mp4" or ".mkv" or ".mp3" or ".wav" => "#ECACCE",
+        ".js" or ".ts" or ".cs" or ".py" or ".html" or ".json" => "#8CCCD6",
+        _ => "#98BDFA"
+    };
+    public string IconBackground => "#20" + IconColor.TrimStart('#');
 
     internal static string FormatSize(long bytes)
     {

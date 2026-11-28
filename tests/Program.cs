@@ -159,6 +159,7 @@ internal static class Program
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     window.UpdateLayout();
                     Check(((TextBox)window.FindName("AddressBox")).ActualWidth > 150, $"Usable address at {width}px");
+                    Check(grid.ActualWidth > 450, $"File list remains beside the sidebar at {width}px");
                 }
                 window.Width = 1180;
                 grid.SelectedIndex = 42;
@@ -176,12 +177,34 @@ internal static class Program
                 int snapshot = Array.IndexOf(args, "--render");
                 if (snapshot >= 0)
                 {
-                    await window.Navigate(new(Path.Combine(root, "destination")));
+                    string sample = Path.Combine(root, "Workspace");
+                    Directory.CreateDirectory(sample);
+                    foreach (string name in new[] { "Documents", "Downloads", "Photos", "Projects" }) Directory.CreateDirectory(Path.Combine(sample, name));
+                    File.WriteAllText(Path.Combine(sample, "Project notes.md"), "# Project notes\n\nKeep everything in one place.\n\nLocal files and your FilePoint server,\nwith room to focus on your work.");
+                    File.WriteAllText(Path.Combine(sample, "Settings.json"), "{\n  \"view\": \"details\"\n}");
+                    File.WriteAllText(Path.Combine(sample, "Budget.csv"), "Item,Amount\nExample,250\n");
+                    await window.Navigate(new(sample));
+                    grid.SelectedItem = grid.Items.Cast<BrowserEntry>().Single(item => item.Name == "Project notes.md");
+                    await Task.Delay(250);
                     window.Width = 1180; window.Height = 760; window.UpdateLayout();
-                    var content = (FrameworkElement)window.Content;
-                    var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                    bitmap.Render(content); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
-                    using var output = File.Create(args[snapshot + 1]); encoder.Save(output);
+                    Render(args[snapshot + 1]);
+                    preview.Width = new GridLength(240);
+                    window.Width = 720;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
+                    Check(grid.Columns[1].Visibility == Visibility.Collapsed && grid.ActualWidth > 200, "Compact preview retains names and sizes without a drawer");
+                    Check(grid.Columns.Where(column => column.Visibility == Visibility.Visible).Sum(column => column.ActualWidth) <= grid.ActualWidth - 4, "Compact preview keeps Size inside the viewport");
+                    Render(Path.ChangeExtension(args[snapshot + 1], ".compact.png"));
+                    preview.Width = new GridLength(0);
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
+                    Render(Path.ChangeExtension(args[snapshot + 1], ".compact-no-preview.png"));
+
+                    void Render(string fileName)
+                    {
+                        var content = (FrameworkElement)window.Content;
+                        var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                        bitmap.Render(content); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                        using var output = File.Create(fileName); encoder.Save(output);
+                    }
                 }
                 Console.WriteLine("Passed native UI, responsive geometry, virtualized rows, previews, navigation and filesystem watcher.");
             }

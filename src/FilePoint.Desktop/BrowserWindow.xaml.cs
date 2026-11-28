@@ -32,6 +32,9 @@ internal partial class BrowserWindow : Window
     private bool closed, connecting, loadingFolder;
     private Point dragOrigin;
     private bool canDrag;
+    private bool updatingSidebar;
+    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(BrowserWindow));
+    public bool IsCompact { get => (bool)GetValue(IsCompactProperty); private set => SetValue(IsCompactProperty, value); }
     private string sortMember = "Name";
     private ListSortDirection sortDirection;
     private TabState Current => (TabState)((TabItem)Tabs.SelectedItem).Tag;
@@ -49,6 +52,24 @@ internal partial class BrowserWindow : Window
         view.Filter = item => ((BrowserEntry)item).Name.Contains(SearchBox.Text, StringComparison.OrdinalIgnoreCase);
         FilesGrid.ItemsSource = view;
         BuildSidebar();
+        SizeChanged += (_, _) =>
+        {
+            IsCompact = ActualWidth < 940;
+            SidebarColumn.Width = new GridLength(IsCompact ? 176 : 208);
+            SearchColumn.Width = new GridLength(IsCompact ? 180 : 240);
+            if (PreviewColumn.Width.Value > 0) PreviewColumn.Width = new GridLength(IsCompact ? 240 : 280);
+        };
+        FilesGrid.SizeChanged += (_, _) =>
+        {
+            // Keep the name and size visible beside the sidebar in snapped windows,
+            // including when the optional preview pane is open.
+            FilesGrid.Columns[1].Visibility = FilesGrid.ActualWidth < 590 ? Visibility.Collapsed : Visibility.Visible;
+            FilesGrid.Columns[2].Visibility = FilesGrid.ActualWidth < 450 ? Visibility.Collapsed : Visibility.Visible;
+            double metadataWidth = FilesGrid.Columns.Skip(1).Where(column => column.Visibility == Visibility.Visible).Sum(column => column.Width.Value);
+            // Explicitly divide the viewport after hiding columns. WPF's star-column
+            // cache otherwise keeps the old name width and pushes Size off screen.
+            FilesGrid.Columns[0].Width = new DataGridLength(Math.Max(120, FilesGrid.ActualWidth - metadataWidth - 16));
+        };
         Loaded += async (_, _) => { AddTab(new(Home)); await RestoreConnection(); };
         refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if (operation is null && !closed) await LoadFolder(); };
         Closing += (_, args) =>
@@ -80,18 +101,28 @@ internal partial class BrowserWindow : Window
         Add("Documents", "\uE8A5", new(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)));
         Add("Downloads", "\uE896", new(Path.Combine(Home, "Downloads")));
         Add("Pictures", "\uEB9F", new(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)));
-        Sidebar.Items.Add(new ListBoxItem { Content = "THIS PC", IsEnabled = false, FontSize = 10, Foreground = (Brush)FindResource("MutedBrush") });
-        foreach (var drive in DriveInfo.GetDrives()) Add(drive.Name, "\uEDA2", new(drive.Name));
-        Sidebar.Items.Add(new ListBoxItem { Content = "FILEPOINT", IsEnabled = false, FontSize = 10, Foreground = (Brush)FindResource("MutedBrush") });
+        Sidebar.Items.Add(new ListBoxItem { Content = "THIS PC", IsEnabled = false, Style = (Style)FindResource("SidebarHeading") });
+        foreach (var drive in DriveInfo.GetDrives()) Add("Drive " + drive.Name.TrimEnd('\\'), "\uEDA2", new(drive.Name));
+        Sidebar.Items.Add(new ListBoxItem { Content = "FILEPOINT", IsEnabled = false, Style = (Style)FindResource("SidebarHeading") });
         Add(storage.Connected ? storage.Server! : "Connect server", "\uE753", new(null));
 
         void Add(string name, string glyph, BrowserLocation location)
         {
             var panel = new DockPanel();
-            panel.Children.Add(new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 28, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("AccentTextBrush") });
+            panel.Children.Add(new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 28, FontSize = 15, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("AccentTextBrush") });
             panel.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = location.Address });
             Sidebar.Items.Add(new ListBoxItem { Content = panel, Tag = location, HorizontalContentAlignment = HorizontalAlignment.Stretch });
         }
+    }
+
+    private void UpdateSidebarSelection(BrowserLocation location)
+    {
+        var matching = Sidebar.Items.OfType<ListBoxItem>().Where(item => item.Tag is BrowserLocation candidate
+            && (location.IsLocal && candidate.IsLocal ? BrowserFiles.Within(location.Local!, candidate.Local!) : !location.IsLocal && !candidate.IsLocal))
+            .OrderByDescending(item => ((BrowserLocation)item.Tag).Local?.Length ?? 0).FirstOrDefault();
+        updatingSidebar = true;
+        try { Sidebar.SelectedItem = matching; }
+        finally { updatingSidebar = false; }
     }
 
     private void AddTab(BrowserLocation location)
@@ -99,7 +130,7 @@ internal partial class BrowserWindow : Window
         var tab = new TabItem { Tag = new TabState(location) };
         var header = new StackPanel { Orientation = Orientation.Horizontal };
         header.Children.Add(new TextBlock { Text = location.Name, MaxWidth = 145, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
-        var close = new Button { Content = "×", Padding = new Thickness(5, 0, 5, 0), Margin = new Thickness(13, 0, 0, 0), Style = (Style)FindResource("QuietButton"), ToolTip = "Close tab" };
+        var close = new Button { Content = "\uE711", Width = 20, Height = 20, Margin = new Thickness(15, 0, 0, 0), Style = (Style)FindResource("IconButton"), ToolTip = "Close tab", FontSize = 9 };
         close.Click += (_, args) => { args.Handled = true; if (Tabs.Items.Count > 1) Tabs.Items.Remove(tab); };
         header.Children.Add(close);
         tab.Header = header;
@@ -150,6 +181,9 @@ internal partial class BrowserWindow : Window
         BackButton.IsEnabled = Current.Index > 0;
         ForwardButton.IsEnabled = Current.Index < Current.History.Count - 1;
         Title = location.Name + " — FilePoint Desktop";
+        FolderTitle.Text = location.Name;
+        FolderSubtitle.Text = location.IsLocal ? "On this PC" : storage.Server is { } server ? "FilePoint · " + server : "FilePoint server";
+        UpdateSidebarSelection(location);
         view.CustomSort = null;
         entries.Clear();
         EmptyText.Visibility = Visibility.Collapsed;
@@ -178,6 +212,7 @@ internal partial class BrowserWindow : Window
                     {
                         if (loading != cancellation || closed) return;
                         entries.Append(next);
+                        ItemCountText.Text = $"{entries.Count:N0} items";
                         SetStatus($"Loading… {entries.Count:N0} items");
                     }, DispatcherPriority.Background);
                     publishClock.Restart();
@@ -220,6 +255,7 @@ internal partial class BrowserWindow : Window
 
     private void UpdateEmpty()
     {
+        ItemCountText.Text = SearchBox.Text.Length == 0 ? $"{entries.Count:N0} items" : $"{view.Count:N0} results";
         EmptyText.Text = SearchBox.Text.Length == 0 ? "This folder is empty" : "No matching files in this folder";
         EmptyText.Visibility = view.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -232,7 +268,7 @@ internal partial class BrowserWindow : Window
 
     private async void SidebarChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (Sidebar.SelectedItem is not ListBoxItem { Tag: BrowserLocation location }) return;
+        if (updatingSidebar || Sidebar.SelectedItem is not ListBoxItem { Tag: BrowserLocation location }) return;
         if (location.IsServerHome && !storage.Connected) { ConnectServer(sender, new RoutedEventArgs()); return; }
         await Navigate(location);
     }
@@ -249,7 +285,14 @@ internal partial class BrowserWindow : Window
     private async void GoUp(object sender, RoutedEventArgs args) { if (Location.Parent is { } parent) await Navigate(parent); }
     private async void Refresh(object sender, RoutedEventArgs args) => await LoadFolder();
     private void NewTab(object sender, RoutedEventArgs args) => AddTab(Tabs.SelectedItem is null ? new(Home) : Location);
-    private void TogglePreview(object sender, RoutedEventArgs args) { PreviewColumn.Width = new GridLength(PreviewColumn.Width.Value == 0 ? 270 : 0); if (PreviewColumn.Width.Value > 0) SelectionChanged(sender, new SelectionChangedEventArgs(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, Array.Empty<object>(), Array.Empty<object>())); else preview?.Cancel(); }
+    private void TogglePreview(object sender, RoutedEventArgs args)
+    {
+        bool opening = PreviewColumn.Width.Value == 0;
+        PreviewColumn.Width = new GridLength(opening ? IsCompact ? 240 : 280 : 0);
+        PreviewButton.Background = opening ? (Brush)FindResource("SelectedBrush") : Brushes.Transparent;
+        if (opening) SelectionChanged(sender, new SelectionChangedEventArgs(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, Array.Empty<object>(), Array.Empty<object>()));
+        else preview?.Cancel();
+    }
 
     private async void OpenSelected(object sender, RoutedEventArgs args)
     {

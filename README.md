@@ -8,6 +8,8 @@ Install the matching MSI, then open **FilePoint Desktop** from Start. Alternativ
 
 Local files work immediately, including local drives, USB storage and UNC network paths. Select **Connect server** to sign in with your FilePoint account and optional authenticator code. The server controls which storage sources and operations you can access. “Keep me signed in” stores only your session token, encrypted for your Windows account, in a separate FilePoint Desktop data directory. Use the account button to disconnect and forget it.
 
+The desktop uses a dark palette with a Windows compositor backdrop where supported, an active-location marker, file-type colours and slim scrollbars. In compact windows the commands use icons and the file list prioritises names and sizes, keeping the sidebar beside your files. The preview pane is optional.
+
 - Open folders in tabs, navigate Back/Forward/Up, sort columns and search names in the current folder.
 - Preview supported images and text using the Preview button. Text previews read at most 64 KB; images at most 12 MB.
 - Copy and paste files or folders between locations, including between your PC and server. Windows Explorer file copies and incoming drops are supported. Drag local files out to Explorer, or drag local/server items into another FilePoint tab's folder view.
