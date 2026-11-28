@@ -41,36 +41,20 @@ internal partial class BrowserWindow : Window
     private BrowserLocation Location => Current.Location;
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-    internal BrowserWindow(BrowserStorage storage)
+    internal BrowserWindow(BrowserStorage storage, bool restoreSession = true, DesktopAppearance? appearance = null)
     {
         this.storage = storage;
+        this.appearance = appearance ?? DesktopAppearance.Load();
         InitializeComponent();
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.ico")));
-        BrandLogo.Source = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.png")));
         UiTheme.StyleCaption(this);
         view = (ListCollectionView)CollectionViewSource.GetDefaultView(entries);
         view.Filter = item => ((BrowserEntry)item).Name.Contains(SearchBox.Text, StringComparison.OrdinalIgnoreCase);
         FilesGrid.ItemsSource = view;
         BuildSidebar();
-        SizeChanged += (_, _) =>
-        {
-            IsCompact = ActualWidth < 940;
-            SidebarColumn.Width = new GridLength(IsCompact ? 176 : 208);
-            SearchColumn.Width = new GridLength(IsCompact ? 180 : 240);
-            if (PreviewColumn.Width.Value > 0) PreviewColumn.Width = new GridLength(IsCompact ? 240 : 280);
-        };
-        FilesGrid.SizeChanged += (_, _) =>
-        {
-            // Keep the name and size visible beside the sidebar in snapped windows,
-            // including when the optional preview pane is open.
-            FilesGrid.Columns[1].Visibility = FilesGrid.ActualWidth < 590 ? Visibility.Collapsed : Visibility.Visible;
-            FilesGrid.Columns[2].Visibility = FilesGrid.ActualWidth < 450 ? Visibility.Collapsed : Visibility.Visible;
-            double metadataWidth = FilesGrid.Columns.Skip(1).Where(column => column.Visibility == Visibility.Visible).Sum(column => column.Width.Value);
-            // Explicitly divide the viewport after hiding columns. WPF's star-column
-            // cache otherwise keeps the old name width and pushes Size off screen.
-            FilesGrid.Columns[0].Width = new DataGridLength(Math.Max(120, FilesGrid.ActualWidth - metadataWidth - 32));
-        };
-        Loaded += async (_, _) => { AddTab(new(Home)); await RestoreConnection(); };
+        SizeChanged += (_, _) => UpdateExplorerLayout();
+        FilesGrid.SizeChanged += (_, _) => UpdateFileColumns();
+        Loaded += async (_, _) => { ApplyAppearance(); AddTab(BrowserLocation.DesktopHome); if (restoreSession) await RestoreConnection(); };
         refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if (operation is null && !closed) await LoadFolder(); };
         Closing += (_, args) =>
         {
@@ -81,6 +65,7 @@ internal partial class BrowserWindow : Window
                 return;
             }
             closed = true;
+            navigationCancellation.Cancel(); artworkLoading?.Cancel();
             loading?.Cancel(); preview?.Cancel();
             watcher?.Dispose(); refreshTimer.Stop();
         };
@@ -93,37 +78,8 @@ internal partial class BrowserWindow : Window
         internal BrowserLocation Location => History[Index];
     }
 
-    private void BuildSidebar()
-    {
-        Sidebar.Items.Clear();
-        Add("Home", "\uE80F", new(Home));
-        Add("Desktop", "\uE7F4", new(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
-        Add("Documents", "\uE8A5", new(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)));
-        Add("Downloads", "\uE896", new(Path.Combine(Home, "Downloads")));
-        Add("Pictures", "\uEB9F", new(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)));
-        Sidebar.Items.Add(new ListBoxItem { Content = "THIS PC", IsEnabled = false, Style = (Style)FindResource("SidebarHeading") });
-        foreach (var drive in DriveInfo.GetDrives()) Add("Drive " + drive.Name.TrimEnd('\\'), "\uEDA2", new(drive.Name));
-        Sidebar.Items.Add(new ListBoxItem { Content = "FILEPOINT", IsEnabled = false, Style = (Style)FindResource("SidebarHeading") });
-        Add(storage.Connected ? storage.Server! : "Connect server", "\uE753", new(null));
-
-        void Add(string name, string glyph, BrowserLocation location)
-        {
-            var panel = new DockPanel();
-            panel.Children.Add(new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 28, FontSize = 15, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("AccentTextBrush") });
-            panel.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = location.Address });
-            Sidebar.Items.Add(new ListBoxItem { Content = panel, Tag = location, HorizontalContentAlignment = HorizontalAlignment.Stretch });
-        }
-    }
-
-    private void UpdateSidebarSelection(BrowserLocation location)
-    {
-        var matching = Sidebar.Items.OfType<ListBoxItem>().Where(item => item.Tag is BrowserLocation candidate
-            && (location.IsLocal && candidate.IsLocal ? BrowserFiles.Within(location.Local!, candidate.Local!) : !location.IsLocal && !candidate.IsLocal))
-            .OrderByDescending(item => ((BrowserLocation)item.Tag).Local?.Length ?? 0).FirstOrDefault();
-        updatingSidebar = true;
-        try { Sidebar.SelectedItem = matching; }
-        finally { updatingSidebar = false; }
-    }
+    private void BuildSidebar() => BuildNavigationTree();
+    private void UpdateSidebarSelection(BrowserLocation location) => SyncNavigation(location);
 
     private void AddTab(BrowserLocation location)
     {
@@ -134,6 +90,7 @@ internal partial class BrowserWindow : Window
         close.Click += (_, args) => { args.Handled = true; if (Tabs.Items.Count > 1) Tabs.Items.Remove(tab); };
         header.Children.Add(close);
         tab.Header = header;
+        System.Windows.Automation.AutomationProperties.SetName(tab, location.Name);
         tab.AllowDrop = true;
         tab.DragEnter += async (_, args) =>
         {
@@ -145,11 +102,13 @@ internal partial class BrowserWindow : Window
         tab.Drop += (_, args) => { Tabs.SelectedItem = tab; FilesDropped(tab, args); };
         Tabs.Items.Add(tab);
         Tabs.SelectedItem = tab;
+        UpdateTabsVisibility();
     }
 
     private async void TabChanged(object sender, SelectionChangedEventArgs args)
     {
         if (args.Source != Tabs || Tabs.SelectedItem is null || view is null) return;
+        UpdateTabsVisibility();
         SearchBox.Clear();
         await LoadFolder();
     }
@@ -170,6 +129,7 @@ internal partial class BrowserWindow : Window
         if (closed || Tabs.SelectedItem is null) return;
         loading?.Cancel();
         preview?.Cancel();
+        artworkLoading?.Cancel();
         watcher?.Dispose(); watcher = null;
         refreshTimer.Stop();
         using var cancellation = new CancellationTokenSource();
@@ -177,21 +137,32 @@ internal partial class BrowserWindow : Window
         var location = Location;
         var tab = (TabItem)Tabs.SelectedItem;
         ((TextBlock)((StackPanel)tab.Header).Children[0]).Text = location.Name;
+        System.Windows.Automation.AutomationProperties.SetName(tab, location.Name);
         AddressBox.Text = location.Address;
+        SearchPlaceholder.Text = "Search " + location.Name;
+        RenderBreadcrumbs();
+        Dashboard.Visibility = location.IsDashboard ? Visibility.Visible : Visibility.Collapsed;
+        FilesGrid.Visibility = location.IsDashboard ? Visibility.Collapsed : Visibility.Visible;
+        HomeButton.Background = location.IsDashboard ? (Brush)FindResource("SelectedBrush") : Brushes.Transparent;
         BackButton.IsEnabled = Current.Index > 0;
         ForwardButton.IsEnabled = Current.Index < Current.History.Count - 1;
         Title = location.Name + " — FilePoint Desktop";
-        FolderTitle.Text = location.Name;
-        FolderSubtitle.Text = location.IsLocal ? "On this PC" : storage.Server is { } server ? "FilePoint · " + server : "FilePoint server";
         UpdateSidebarSelection(location);
         view.CustomSort = null;
         entries.Clear();
+        UpdateCommands();
         EmptyText.Visibility = Visibility.Collapsed;
         loadingFolder = true;
         SetStatus("Loading folder…");
-        bool hidden = HiddenBox.IsChecked == true;
+        bool hidden = HiddenFiles;
         try
         {
+            if (location.IsDashboard)
+            {
+                await RefreshDashboard(cancellation.Token);
+                if (loading == cancellation && !closed) SetStatus("Home · This PC" + (storage.Connected ? " · " + storage.Server : ""));
+                return;
+            }
             await Task.Run(async () =>
             {
                 var batch = new List<BrowserEntry>(4096);
@@ -212,7 +183,6 @@ internal partial class BrowserWindow : Window
                     {
                         if (loading != cancellation || closed) return;
                         entries.Append(next);
-                        ItemCountText.Text = $"{entries.Count:N0} items";
                         SetStatus($"Loading… {entries.Count:N0} items");
                     }, DispatcherPriority.Background);
                     publishClock.Restart();
@@ -223,6 +193,8 @@ internal partial class BrowserWindow : Window
             SetStatus($"{entries.Count:N0} items" + (location.IsLocal ? " · On this PC" : " · FilePoint server"));
             UpdateEmpty();
             Watch(location);
+            RefreshCurrentTreeChildren(location, entries.Where(entry => entry.IsDirectory));
+            if (!location.IsLocal) _ = LoadArtwork(location, entries.ToArray());
         }
         catch (OperationCanceledException) { }
         catch (Exception error) { if (loading == cancellation && !closed) { SetStatus(error.Message, true); EmptyText.Text = "This location couldn’t be opened"; EmptyText.Visibility = Visibility.Visible; } }
@@ -255,7 +227,8 @@ internal partial class BrowserWindow : Window
 
     private void UpdateEmpty()
     {
-        ItemCountText.Text = SearchBox.Text.Length == 0 ? $"{entries.Count:N0} items" : $"{view.Count:N0} results";
+        if (Tabs.SelectedItem is null || Location.IsDashboard) return;
+        if (!loadingFolder) SetStatus(SearchBox.Text.Length == 0 ? $"{entries.Count:N0} items" : $"{view.Count:N0} results");
         EmptyText.Text = SearchBox.Text.Length == 0 ? "This folder is empty" : "No matching files in this folder";
         EmptyText.Visibility = view.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -266,18 +239,12 @@ internal partial class BrowserWindow : Window
         view.Refresh(); UpdateEmpty();
     }
 
-    private async void SidebarChanged(object sender, SelectionChangedEventArgs args)
-    {
-        if (updatingSidebar || Sidebar.SelectedItem is not ListBoxItem { Tag: BrowserLocation location }) return;
-        if (location.IsServerHome && !storage.Connected) { ConnectServer(sender, new RoutedEventArgs()); return; }
-        await Navigate(location);
-    }
-
     private async void AddressKeyDown(object sender, KeyEventArgs args)
     {
+        if (args.Key == Key.Escape) { EndAddressEdit(); RenderBreadcrumbs(); FilesGrid.Focus(); args.Handled = true; return; }
         if (args.Key != Key.Enter) return;
         args.Handled = true;
-        try { await Navigate(BrowserLocation.Parse(AddressBox.Text.Trim())); }
+        try { EndAddressEdit(); await Navigate(BrowserLocation.Parse(AddressBox.Text.Trim())); }
         catch (Exception error) { SetStatus(error.Message, true); }
     }
     private async void GoBack(object sender, RoutedEventArgs args) { if (Current.Index > 0) { Current.Index--; await LoadFolder(); } }
@@ -289,7 +256,6 @@ internal partial class BrowserWindow : Window
     {
         bool opening = PreviewColumn.Width.Value == 0;
         PreviewColumn.Width = new GridLength(opening ? IsCompact ? 240 : 280 : 0);
-        PreviewButton.Background = opening ? (Brush)FindResource("SelectedBrush") : Brushes.Transparent;
         if (opening) SelectionChanged(sender, new SelectionChangedEventArgs(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, Array.Empty<object>(), Array.Empty<object>()));
         else preview?.Cancel();
     }
@@ -318,6 +284,7 @@ internal partial class BrowserWindow : Window
 
     private async void SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
+        UpdateCommands();
         preview?.Cancel();
         PreviewText.Visibility = Visibility.Collapsed; PreviewImage.Source = null;
         if (FilesGrid.SelectedItem is not BrowserEntry entry)
@@ -402,6 +369,7 @@ internal partial class BrowserWindow : Window
         if (operation is not null || connecting) return;
         using var cancellation = new CancellationTokenSource();
         operation = cancellation;
+        UpdateCommands();
         refreshTimer.Stop();
         Activity.Visibility = CancelButton.Visibility = Visibility.Visible;
         ConnectionButton.IsEnabled = false;
@@ -414,6 +382,7 @@ internal partial class BrowserWindow : Window
         finally
         {
             operation = null;
+            UpdateCommands();
             Activity.Visibility = CancelButton.Visibility = Visibility.Collapsed;
             ConnectionButton.IsEnabled = true;
             if (!closed) { await LoadFolder(); SetStatus(message, failed); }
@@ -506,7 +475,7 @@ internal partial class BrowserWindow : Window
         bool ctrl = Keyboard.Modifiers == ModifierKeys.Control;
         bool alt = Keyboard.Modifiers == ModifierKeys.Alt;
         Key key = args.Key == Key.System ? args.SystemKey : args.Key;
-        if (ctrl && key == Key.L) { AddressBox.Focus(); AddressBox.SelectAll(); }
+        if (ctrl && key == Key.L) BeginAddressEdit();
         else if (ctrl && key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); }
         else if (ctrl && key == Key.T) NewTab(sender, args);
         else if (ctrl && key == Key.W && Tabs.Items.Count > 1) Tabs.Items.Remove(Tabs.SelectedItem);
@@ -542,7 +511,8 @@ internal partial class BrowserWindow : Window
             var account = await Task.Run(() => api.RestoreAccount(saved));
             if (closed) return;
             storage.Connect(api, account, new Uri(saved.Address).Host); api = null;
-            ConnectionButton.Content = storage.Account!.Username + " · Server"; BuildSidebar();
+            ConnectionButton.ToolTip = storage.Account!.Username + " · Server"; BuildSidebar();
+            if (Location.IsDashboard) await LoadFolder();
         }
         catch (Exception) { if (!closed) SetStatus("Local files are ready. Connect server to sign in again."); }
         finally { api?.Dispose(); connecting = false; ConnectionButton.IsEnabled = true; }
@@ -564,8 +534,8 @@ internal partial class BrowserWindow : Window
             {
                 SavedConnection.Forget();
                 loading?.Cancel(); preview?.Cancel();
-                storage.Disconnect(); ConnectionButton.Content = "Connect server"; BuildSidebar();
-                await Navigate(new(Home));
+                storage.Disconnect(); ConnectionButton.ToolTip = "Connect server"; BuildSidebar();
+                await Navigate(BrowserLocation.DesktopHome);
             }
             catch (Exception error) { SetStatus(error.Message, true); }
         };
@@ -577,12 +547,12 @@ internal partial class BrowserWindow : Window
     {
         if (connecting || operation is not null) return;
         // Stop previews/listings before changing the authenticated connection.
-        loading?.Cancel(); preview?.Cancel();
+        loading?.Cancel(); preview?.Cancel(); artworkLoading?.Cancel();
         var dialog = new ConnectionWindow { Owner = this };
         if (dialog.ShowDialog() == true && dialog.Api is { } api && dialog.Account is { } account)
         {
             storage.Connect(api, account, dialog.Server!);
-            ConnectionButton.Content = account.Username + " · Server"; BuildSidebar();
+            ConnectionButton.ToolTip = account.Username + " · Server"; BuildSidebar();
             await Navigate(new(null));
         }
     }

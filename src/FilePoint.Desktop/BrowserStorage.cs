@@ -11,21 +11,25 @@ namespace FilePoint.Desktop;
 // Windows shell or filesystem APIs. The server enforces account scope and writes.
 internal sealed record BrowserLocation(string? Local, string? Source = null, string RemotePath = "/")
 {
-    internal bool IsLocal => Local is not null;
+    internal static BrowserLocation DesktopHome => new("desktop://home");
+    internal bool IsDashboard => Local == "desktop://home";
+    internal bool IsLocal => Local is not null && !IsDashboard;
     internal bool IsServerHome => Local is null && Source is null;
     internal string Address => Local ?? "filepoint:///" + (Source is null ? "" : Uri.EscapeDataString(Source) + "/" + string.Join('/', RemotePath.Trim('/').Split('/').Select(Uri.EscapeDataString)));
-    internal string Name => Local is not null ? Path.GetFileName(Path.TrimEndingDirectorySeparator(Local)) is { Length: > 0 } name ? name : Local
+    internal string Name => IsDashboard ? "Home" : Local is not null ? Path.GetFileName(Path.TrimEndingDirectorySeparator(Local)) is { Length: > 0 } name ? name : Local
         : Source is null ? "FilePoint server" : RemotePath.Trim('/') is { Length: > 0 } value ? value.Split('/')[^1] : Source;
-    internal BrowserLocation? Parent => Local is not null ? Directory.GetParent(Local) is { } parent ? new(parent.FullName) : null
+    internal BrowserLocation? Parent => IsDashboard ? null : Local is not null ? Directory.GetParent(Local) is { } parent ? new(parent.FullName) : null
         : Source is null ? null : RemotePath.Trim('/') is { Length: > 0 } value ? new(null, Source, "/" + string.Join('/', value.Split('/').SkipLast(1))) : new(Local: null);
     internal BrowserLocation Child(string name)
     {
+        if (IsDashboard) throw new IOException("Open a folder or drive first.");
         // Apply the same filename rules on both sides. Never allow child traversal.
         BrowserFiles.ChildPath("C:\\", name);
         return IsLocal ? new(BrowserFiles.ChildPath(Local!, name)) : IsServerHome ? new(null, name) : new(null, Source, RemotePath.TrimEnd('/') + "/" + name);
     }
     internal static BrowserLocation Parse(string address)
     {
+        if (address.Equals("desktop://home", StringComparison.OrdinalIgnoreCase)) return DesktopHome;
         if (!address.StartsWith("filepoint:", StringComparison.OrdinalIgnoreCase))
             return new(Path.GetFullPath(Environment.ExpandEnvironmentVariables(address)));
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != "filepoint" || uri.Host.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
@@ -39,19 +43,21 @@ internal sealed record BrowserLocation(string? Local, string? Source = null, str
 internal sealed class BrowserStorage : IDisposable
 {
     private FilePointApi? api;
+    private FolderIcons? folderIcons;
     internal Account? Account { get; private set; }
     internal string? Server { get; private set; }
     internal bool Connected => api is not null;
 
     internal void Disconnect()
     {
-        api?.Dispose(); api = null; Account = null; Server = null;
+        api?.Dispose(); api = null; folderIcons = null; Account = null; Server = null;
     }
 
     internal void Connect(FilePointApi connectedApi, Account account, string server)
     {
         api?.Dispose();
         api = connectedApi;
+        folderIcons = new FolderIcons();
         Account = account;
         Server = server;
     }
@@ -60,6 +66,7 @@ internal sealed class BrowserStorage : IDisposable
 
     internal IEnumerable<BrowserEntry> Enumerate(BrowserLocation location, bool hidden, CancellationToken cancellation)
     {
+        if (location.IsDashboard) throw new IOException("Open a folder or drive first.");
         if (location.IsLocal)
         {
             foreach (var entry in BrowserFiles.Enumerate(location.Local!, hidden, cancellation)) yield return entry;
@@ -80,6 +87,27 @@ internal sealed class BrowserStorage : IDisposable
             if (item.Name is ".plexpoint-recycle-bin" or ".plexpoint-history" || (!hidden && item.Hidden)) continue;
             yield return new(item.Name, location.Child(item.Name).Address, directory, item.Size, item.Modified.LocalDateTime);
         }
+    }
+
+    internal System.Collections.Generic.Dictionary<string, System.Windows.Media.ImageSource> FolderArtwork(BrowserLocation location, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+        var result = new System.Collections.Generic.Dictionary<string, System.Windows.Media.ImageSource>(StringComparer.OrdinalIgnoreCase);
+        if (location.IsLocal || location.IsDashboard || !Connected) return result;
+        var loader = folderIcons ?? new FolderIcons();
+        var currentApi = Api;
+        try
+        {
+            var manifest = currentApi.GetIcons(location.Source ?? "Home", location.RemotePath);
+            foreach (var pair in manifest.Icons ?? [])
+            {
+                cancellation.ThrowIfCancellationRequested();
+                try { result[pair.Key] = pair.Value.Material is { } material ? BrowserIcons.Symbol(material) : BrowserIcons.Decode(loader.Load(pair.Value, currentApi)); }
+                catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or NotSupportedException or ArgumentException) { }
+            }
+        }
+        catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or System.Text.Json.JsonException) { }
+        return result;
     }
 
     internal void CreateDirectory(BrowserLocation parent, string name)
@@ -160,6 +188,7 @@ internal sealed class BrowserStorage : IDisposable
 
     internal async Task CopyAsync(string[] sources, BrowserLocation destination, IProgress<CopyProgress> progress, CancellationToken cancellation)
     {
+        if (destination.IsDashboard) throw new IOException("Open a destination folder or drive first.");
         if (destination.IsServerHome) throw new IOException("Open a server storage source to upload files.");
         if (destination.IsLocal && sources.All(path => !path.StartsWith("filepoint:", StringComparison.OrdinalIgnoreCase)))
         {
@@ -169,7 +198,7 @@ internal sealed class BrowserStorage : IDisposable
         var locations = sources.Distinct(StringComparer.OrdinalIgnoreCase).Select(BrowserLocation.Parse).ToArray();
         foreach (var location in locations)
         {
-            if (location.IsServerHome || location.Parent?.IsServerHome == true) throw new IOException("Copy folders inside a storage source rather than the whole source.");
+            if (location.IsDashboard || location.IsServerHome || location.Parent?.IsServerHome == true) throw new IOException("Copy folders inside a storage source rather than the whole source.");
             if (location.IsLocal && destination.IsLocal && BrowserFiles.Within(destination.Local!, location.Local!))
                 throw new IOException("A folder cannot be copied into itself.");
             if (!location.IsLocal && !destination.IsLocal && location.Source == destination.Source

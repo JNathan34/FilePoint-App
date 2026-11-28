@@ -10,7 +10,7 @@
         <Directory Id="INSTALLFOLDER" Name="FilePoint Desktop">
           <Component Id="App" Guid="718B5072-6329-42E8-B2FA-448CC55F76AC">
             <RegistryValue Root="HKCU" Key="Software\PlexPoint\FilePointDesktop" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
-            <File Source="$(var.PublishDir)\FilePoint.Desktop.exe" DefaultLanguage="1033" />
+            <File Id="DesktopExecutable" Source="$(var.PublishDir)\FilePoint.Desktop.exe" DefaultLanguage="1033" />
             <RemoveFolder Id="RemoveApp" On="uninstall" />
             <RemoveFolder Id="RemovePrograms" Directory="Programs" On="uninstall" />
           </Component>
@@ -19,6 +19,11 @@
               <RegistryValue Root="HKCU" Key="Software\PlexPoint\FilePointDesktop" Name="Assets" Type="integer" Value="1" KeyPath="yes" />
               <File Source="$(var.PublishDir)\Assets\FilePoint.ico" />
               <File Source="$(var.PublishDir)\Assets\FilePoint.png" />
+              <File Source="$(var.PublishDir)\Assets\Wallpaper.jpg" />
+              <File Source="$(var.PublishDir)\Assets\Wallpaper-source.txt" />
+              <File Source="$(var.PublishDir)\Assets\MaterialSymbolsOutlined.ttf" CompanionFile="DesktopExecutable" />
+              <File Source="$(var.PublishDir)\Assets\MaterialSymbolsOutlined.codepoints" />
+              <File Source="$(var.PublishDir)\Assets\MaterialSymbols-LICENSE.txt" />
               <RemoveFolder Id="RemoveAssets" On="uninstall" />
             </Component>
           </Directory>

@@ -12,6 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -84,6 +85,8 @@ internal static class Program
         var localEntries = storage.Enumerate(new(source), false, CancellationToken.None).ToArray();
         Check(localEntries.Any(item => item.Name == "notes.txt") && localEntries.Any(item => item.IsDirectory), "Offline local enumeration");
         var hidden = Path.Combine(source, "hidden.txt"); File.WriteAllText(hidden, "hidden"); File.SetAttributes(hidden, FileAttributes.Hidden);
+        File.WriteAllText(Path.Combine(source, ".settings.txt"), "dot file");
+        Check(!storage.Enumerate(new(source), false, CancellationToken.None).Any(item => item.Name == ".settings.txt") && storage.Enumerate(new(source), true, CancellationToken.None).Any(item => item.Name == ".settings.txt"), "Hidden items includes dot-prefixed names");
         Check(!storage.Enumerate(new(source), false, CancellationToken.None).Any(item => item.Name == "hidden.txt"), "Hide hidden files");
         Check(storage.Enumerate(new(source), true, CancellationToken.None).Any(item => item.Name == "hidden.txt"), "Show hidden files");
         storage.CreateDirectory(new(source), "Created");
@@ -113,6 +116,9 @@ internal static class Program
         storage.CreateDirectory(server, "Server copy");
         await storage.CopyAsync([server.Child("remote.txt").Address], server.Child("Server copy"), reports, CancellationToken.None);
         Check(handler.Files.ContainsKey("/Server copy/remote.txt"), "Server-to-server copy");
+        var artwork = storage.FolderArtwork(server, CancellationToken.None);
+        Check(artwork.ContainsKey("nested") && artwork["nested"].IsFrozen, "Server Material folder artwork renders as a reusable frozen image");
+        Check(artwork["Server copy"] is BitmapSource { PixelWidth: > 0 }, "Custom server ICO artwork decodes");
         await ThrowsAsync<IOException>(() => storage.CopyAsync([original], server, reports, CancellationToken.None), "Remote conflicts never overwrite");
         var remote = storage.Enumerate(server, false, CancellationToken.None).First(item => item.Name == "remote.txt");
         Check(Encoding.UTF8.GetString(await Task.Run(() => storage.Preview(remote, 6, CancellationToken.None))) == "Server", "Remote preview uses bounded byte range");
@@ -134,7 +140,7 @@ internal static class Program
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         UiTheme.Load(app);
         using var storage = new BrowserStorage();
-        var window = new BrowserWindow(storage);
+        var window = new BrowserWindow(storage, restoreSession: false, appearance: new DesktopAppearance { StoragePath = Path.Combine(root, "appearance.json") });
         Exception? failure = null;
         window.Loaded += async (_, _) =>
         {
@@ -158,7 +164,7 @@ internal static class Program
                     window.Width = width;
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     window.UpdateLayout();
-                    Check(((TextBox)window.FindName("AddressBox")).ActualWidth > 150, $"Usable address at {width}px");
+                    Check(((Border)window.FindName("AddressSurface")).ActualWidth > 150, $"Usable breadcrumb address at {width}px");
                     Check(grid.ActualWidth > 450, $"File list remains beside the sidebar at {width}px");
                     Check(Descendants(grid).OfType<ScrollViewer>().First().ComputedHorizontalScrollBarVisibility != Visibility.Visible,
                         $"File list fits without horizontal scrolling at {width}px");
@@ -179,6 +185,17 @@ internal static class Program
                 int snapshot = Array.IndexOf(args, "--render");
                 if (snapshot >= 0)
                 {
+                    preview.Width = new GridLength(0);
+                    await window.Navigate(BrowserLocation.DesktopHome);
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
+                    Check(((ScrollViewer)window.FindName("Dashboard")).Visibility == Visibility.Visible, "Home shows the dashboard rather than a file table");
+                    Check(((WrapPanel)window.FindName("HomeDrives")).Children.Count > 0, "Home has real drive cards");
+                    Check(((WrapPanel)window.FindName("HomeFolders")).Children.Count >= 4, "Home includes local folder cards");
+                    Check(((Image)window.FindName("WallpaperImage")).Source is not null, "Web wallpaper loads from the bundled asset");
+                    Check(((TreeView)window.FindName("Sidebar")).Items.Count > 0, "Expandable navigation is mounted");
+                    window.Width = 1180; window.Height = 760;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
+                    Render(Path.ChangeExtension(args[snapshot + 1], ".home.png"));
                     string sample = Path.Combine(root, "Workspace");
                     Directory.CreateDirectory(sample);
                     foreach (string name in new[] { "Documents", "Downloads", "Photos", "Projects" }) Directory.CreateDirectory(Path.Combine(sample, name));
@@ -186,13 +203,39 @@ internal static class Program
                     File.WriteAllText(Path.Combine(sample, "Settings.json"), "{\n  \"view\": \"details\"\n}");
                     File.WriteAllText(Path.Combine(sample, "Budget.csv"), "Item,Amount\nExample,250\n");
                     await window.Navigate(new(sample));
+                    var crumbs = (StackPanel)window.FindName("Breadcrumbs");
+                    var parentButton = crumbs.Children.OfType<Button>().Single(button => button.Tag is BrowserLocation location && location.Local == root);
+                    parentButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await WaitFor(() => ((TextBox)window.FindName("AddressBox")).Text == root && grid.Items.Cast<BrowserEntry>().Any(entry => entry.Name == "Workspace"));
+                    Check(grid.Items.Cast<BrowserEntry>().Any(entry => entry.Name == "Workspace"), "Clicking a breadcrumb navigates to the actual parent directory");
+                    ((Button)window.FindName("BackButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await WaitFor(() => ((TextBox)window.FindName("AddressBox")).Text == sample && grid.Items.Count == 7);
+                    Check(grid.Items.Count == 7, "Breadcrumb navigation participates in Back history");
+                    var addressSurface = (Border)window.FindName("AddressSurface");
+                    addressSurface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+                    Check(((TextBox)window.FindName("AddressBox")).Visibility == Visibility.Visible, "Clicking the address background exposes the editable full path");
+                    ((TextBox)window.FindName("AddressBox")).RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window), 0, Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent });
+                    Check(crumbs.Visibility == Visibility.Visible, "Escape returns to breadcrumbs without navigating");
+                    var tree = (TreeView)window.FindName("Sidebar");
+                    var computer = (TreeViewItem)tree.Items[0];
+                    var drive = computer.Items.OfType<TreeViewItem>().Single(item => item.Tag is BrowserLocation { Local: "C:\\" });
+                    drive.IsExpanded = true;
+                    await WaitFor(() => drive.Items.OfType<TreeViewItem>().Any(item => item.Tag is BrowserLocation));
+                    Check(drive.Items.OfType<TreeViewItem>().Any(item => item.Tag is BrowserLocation location && location.Name.Equals("Users", StringComparison.OrdinalIgnoreCase)), "Expanding a drive loads its actual folder children");
+                    drive.IsExpanded = false;
                     grid.SelectedItem = grid.Items.Cast<BrowserEntry>().Single(item => item.Name == "Project notes.md");
                     await Task.Delay(250);
                     window.Width = 1180; window.Height = 760; window.UpdateLayout();
                     Check(Descendants(grid).OfType<ScrollViewer>().First().ComputedHorizontalScrollBarVisibility != Visibility.Visible,
                         "Normal-width file list does not show an unnecessary horizontal scrollbar");
                     Render(args[snapshot + 1]);
-                    preview.Width = new GridLength(240);
+                    preview.Width = new GridLength(280);
+                    grid.SelectedItem = grid.Items.Cast<BrowserEntry>().First(entry => entry.IsDirectory);
+                    grid.SelectedItem = grid.Items.Cast<BrowserEntry>().Single(entry => entry.Name == "Project notes.md");
+                    await Task.Delay(250); window.UpdateLayout();
+                    Check(((TextBox)window.FindName("PreviewText")).Text.StartsWith("# Project notes", StringComparison.Ordinal), "Preview remains functional after navigating Home");
+                    Render(Path.ChangeExtension(args[snapshot + 1], ".preview.png"));
+                    preview.Width = new GridLength(220);
                     window.Width = 720;
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
                     Check(grid.Columns[1].Visibility == Visibility.Collapsed && grid.ActualWidth > 200, "Compact preview retains names and sizes without a drawer");
@@ -203,6 +246,17 @@ internal static class Program
                     preview.Width = new GridLength(0);
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
                     Render(Path.ChangeExtension(args[snapshot + 1], ".compact-no-preview.png"));
+                    var more = (Button)window.FindName("ConnectionButton");
+                    more.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    more.ContextMenu.Items.OfType<MenuItem>().Single(item => item.Header.ToString() == "Transparency effects").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    more.ContextMenu.IsOpen = false;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                    Check(((SolidColorBrush)window.FindResource("ContentBrush")).Color.A == 255, "Transparency can be turned off without changing the layout");
+                    Check(File.Exists(Path.Combine(root, "appearance.json")), "Appearance preferences save to the configured local file");
+                    more.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    more.ContextMenu.Items.OfType<MenuItem>().Single(item => item.Header.ToString() == "Transparency effects").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    more.ContextMenu.IsOpen = false;
+                    Check(((SolidColorBrush)window.FindResource("ContentBrush")).Color.A < 255, "Transparency can be restored immediately");
 
                     void Render(string fileName)
                     {
@@ -210,6 +264,11 @@ internal static class Program
                         var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
                         bitmap.Render(content); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
                         using var output = File.Create(fileName); encoder.Save(output);
+                    }
+                    static async Task WaitFor(Func<bool> condition)
+                    {
+                        for (int attempt = 0; attempt < 40 && !condition(); attempt++) await Task.Delay(50);
+                        if (!condition()) throw new InvalidOperationException("The expected UI navigation did not finish.");
                     }
                 }
                 Console.WriteLine("Passed native UI, responsive geometry, virtualized rows, previews, navigation and filesystem watcher.");
@@ -221,7 +280,7 @@ internal static class Program
         if (failure is not null) throw failure;
     }
 
-    private static void Check(bool value, string description) { if (!value) throw new InvalidOperationException(description); assertions++; }
+    private static void Check(bool value, string description) { if (!value) throw new InvalidOperationException(description); Interlocked.Increment(ref assertions); }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
     {
         for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
@@ -252,6 +311,12 @@ internal static class Program
             if (endpoint == "/api/auth/login") return new(HttpStatusCode.OK) { Content = new StringContent("test.header.signature") };
             Check(request.Headers.Authorization?.Parameter == "test.header.signature", "Authenticated server request");
             if (endpoint == "/api/users") return Json(new { username = "user", scopes = new[] { new { name = "Test source", scope = "/" } }, admin = true });
+            if (endpoint == "/__foldericons/icons") return Json(new { icons = new Dictionary<string, object>
+            {
+                ["nested"] = new { material = "folder" },
+                ["Server copy"] = new { url = "/__foldericons/icon?source=Test%20source&path=Server%20copy" }
+            } });
+            if (endpoint == "/__foldericons/icon") return new(HttpStatusCode.OK) { Content = new ByteArrayContent(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.ico"))) };
             if (endpoint == "/api/resources" && request.Method == HttpMethod.Get)
             {
                 string parent = Value("path").TrimEnd('/') + "/";

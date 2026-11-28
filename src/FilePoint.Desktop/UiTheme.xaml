@@ -1,21 +1,20 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="WindowBrush" Color="#E6151921" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#202630" />
-    <SolidColorBrush x:Key="ContentBrush" Color="#191E27" />
-    <SolidColorBrush x:Key="FieldBrush" Color="#6410151D" />
-    <SolidColorBrush x:Key="FocusedFieldBrush" Color="#232E3E" />
-    <SolidColorBrush x:Key="BorderBrush" Color="#364152" />
-    <SolidColorBrush x:Key="DividerBrush" Color="#2A3240" />
-    <SolidColorBrush x:Key="TextBrush" Color="#ECF1F8" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#99A6BA" />
-    <SolidColorBrush x:Key="AccentTextBrush" Color="#9BC8FF" />
-    <SolidColorBrush x:Key="FocusBrush" Color="#81B9FF" />
-    <SolidColorBrush x:Key="SelectedBrush" Color="#263C57" />
-    <SolidColorBrush x:Key="HoverBrush" Color="#283240" />
-    <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#901D2532" Offset="0" /><GradientStop Color="#20141921" Offset="1" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="WindowBrush" Color="#EE1B242B" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#AD0E171E" />
+    <SolidColorBrush x:Key="ContentBrush" Color="#760E171E" />
+    <SolidColorBrush x:Key="FieldBrush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="FocusedFieldBrush" Color="#342D414E" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#38FFFFFF" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F2F5F6" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#AAB5BB" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#8CCEFF" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#2196F3" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="#402196F3" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#1CFFFFFF" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#70080F15" />
+    <SolidColorBrush x:Key="StatusBrush" Color="#880E171E" />
     <SolidColorBrush x:Key="ErrorBrush" Color="#FFD0CA" />
 
     <Style TargetType="Label">
@@ -26,7 +25,7 @@
         <Setter Property="Margin" Value="0,0,0,7" />
     </Style>
     <Style TargetType="TextBox">
-        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -56,7 +55,7 @@
         </Setter>
     </Style>
     <Style TargetType="PasswordBox">
-        <Setter Property="Background" Value="{StaticResource FieldBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -185,7 +184,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
             <StackPanel Orientation="Horizontal" Background="Transparent">
-                <Border x:Name="Box" Width="16" Height="16" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
+                <Border x:Name="Box" Width="16" Height="16" Background="{DynamicResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
                     <Path x:Name="Mark" Visibility="Collapsed" Data="M3,7 L6,10 12,4" Stroke="#111923" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                 </Border>
                 <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
@@ -204,7 +203,7 @@
     </Style>
     <Style TargetType="ContextMenu">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">

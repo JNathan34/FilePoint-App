@@ -5,15 +5,22 @@ using System.IO.Enumeration;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Windows.Media;
 
 namespace FilePoint.Desktop;
 
-internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, long Length, DateTime Modified)
+internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, long Length, DateTime Modified) : INotifyPropertyChanged
 {
+    private ImageSource? artwork;
+    public ImageSource Artwork => artwork ?? BrowserIcons.For(this);
+    internal void SetArtwork(ImageSource value) { artwork = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Artwork))); }
+    public event PropertyChangedEventHandler? PropertyChanged;
     public string DisplayName => Name;
-    public string Kind => IsDirectory ? "Folder" : System.IO.Path.GetExtension(Name).TrimStart('.').ToUpperInvariant() is { Length: > 0 } ext ? ext + " file" : "File";
+    public string Kind => IsDirectory ? "File folder" : System.IO.Path.GetExtension(Name).TrimStart('.').ToUpperInvariant() is { Length: > 0 } ext ? ext + " file" : "File";
     public string Size => IsDirectory ? "" : FormatSize(Length);
-    public string Date => Modified == DateTime.MinValue ? "" : Modified.ToString("g");
+    public string Date => RelativeDate(Modified);
+    public string FullDate => Modified == DateTime.MinValue ? "" : Modified.ToString("f");
     public string Glyph => IsDirectory ? "\uE8B7" : "\uE7C3";
     public string IconLabel => System.IO.Path.GetExtension(Name).TrimStart('.').ToUpperInvariant() is { Length: > 0 } ext ? ext[..Math.Min(ext.Length, 4)] : "FILE";
     public string IconColor => IsDirectory ? "#EDC878" : System.IO.Path.GetExtension(Name).ToLowerInvariant() switch
@@ -27,6 +34,22 @@ internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, 
         _ => "#98BDFA"
     };
     public string IconBackground => "#20" + IconColor.TrimStart('#');
+
+    private static string RelativeDate(DateTime modified)
+    {
+        if (modified == DateTime.MinValue) return "";
+        var age = DateTime.Now - modified;
+        if (age.TotalMinutes < 1) return "just now";
+        if (age.TotalHours < 1) return $"{(int)age.TotalMinutes} minutes ago";
+        if (age.TotalDays < 1) return $"{(int)age.TotalHours} hours ago";
+        if (age.TotalDays < 2) return "yesterday";
+        if (age.TotalDays < 7) return $"{(int)age.TotalDays} days ago";
+        if (age.TotalDays < 14) return "last week";
+        if (age.TotalDays < 30) return $"{(int)(age.TotalDays / 7)} weeks ago";
+        if (age.TotalDays < 60) return "last month";
+        if (age.TotalDays < 365) return $"{(int)(age.TotalDays / 30)} months ago";
+        return modified.ToString("d MMM yyyy");
+    }
 
     internal static string FormatSize(long bytes)
     {
@@ -57,6 +80,7 @@ internal static class BrowserFiles
         foreach (var entry in entries)
         {
             cancellation.ThrowIfCancellationRequested();
+            if (!showHidden && entry.Name.StartsWith('.')) continue;
             if (entry.Name is ".plexpoint-recycle-bin" or ".plexpoint-history") continue;
             yield return entry;
         }
