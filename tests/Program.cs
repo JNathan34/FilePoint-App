@@ -160,6 +160,8 @@ internal static class Program
                     window.UpdateLayout();
                     Check(((TextBox)window.FindName("AddressBox")).ActualWidth > 150, $"Usable address at {width}px");
                     Check(grid.ActualWidth > 450, $"File list remains beside the sidebar at {width}px");
+                    Check(Descendants(grid).OfType<ScrollViewer>().First().ComputedHorizontalScrollBarVisibility != Visibility.Visible,
+                        $"File list fits without horizontal scrolling at {width}px");
                 }
                 window.Width = 1180;
                 grid.SelectedIndex = 42;
@@ -187,12 +189,16 @@ internal static class Program
                     grid.SelectedItem = grid.Items.Cast<BrowserEntry>().Single(item => item.Name == "Project notes.md");
                     await Task.Delay(250);
                     window.Width = 1180; window.Height = 760; window.UpdateLayout();
+                    Check(Descendants(grid).OfType<ScrollViewer>().First().ComputedHorizontalScrollBarVisibility != Visibility.Visible,
+                        "Normal-width file list does not show an unnecessary horizontal scrollbar");
                     Render(args[snapshot + 1]);
                     preview.Width = new GridLength(240);
                     window.Width = 720;
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
                     Check(grid.Columns[1].Visibility == Visibility.Collapsed && grid.ActualWidth > 200, "Compact preview retains names and sizes without a drawer");
                     Check(grid.Columns.Where(column => column.Visibility == Visibility.Visible).Sum(column => column.ActualWidth) <= grid.ActualWidth - 4, "Compact preview keeps Size inside the viewport");
+                    Check(Descendants(grid).OfType<ScrollViewer>().First().ComputedHorizontalScrollBarVisibility != Visibility.Visible,
+                        "Compact preview fits without horizontal scrolling");
                     Render(Path.ChangeExtension(args[snapshot + 1], ".compact.png"));
                     preview.Width = new GridLength(0);
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
@@ -216,6 +222,15 @@ internal static class Program
     }
 
     private static void Check(bool value, string description) { if (!value) throw new InvalidOperationException(description); assertions++; }
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            yield return child;
+            foreach (var descendant in Descendants(child)) yield return descendant;
+        }
+    }
     private static void Throws<T>(Action action, string description) where T : Exception { try { action(); } catch (T) { assertions++; return; } throw new InvalidOperationException(description); }
     private static async Task ThrowsAsync<T>(Func<Task> action, string description) where T : Exception { try { await action(); } catch (T) { assertions++; return; } throw new InvalidOperationException(description); }
     private sealed class InlineProgress(Action<CopyProgress> action) : IProgress<CopyProgress> { public void Report(CopyProgress value) => action(value); }

@@ -68,7 +68,7 @@ internal partial class BrowserWindow : Window
             double metadataWidth = FilesGrid.Columns.Skip(1).Where(column => column.Visibility == Visibility.Visible).Sum(column => column.Width.Value);
             // Explicitly divide the viewport after hiding columns. WPF's star-column
             // cache otherwise keeps the old name width and pushes Size off screen.
-            FilesGrid.Columns[0].Width = new DataGridLength(Math.Max(120, FilesGrid.ActualWidth - metadataWidth - 16));
+            FilesGrid.Columns[0].Width = new DataGridLength(Math.Max(120, FilesGrid.ActualWidth - metadataWidth - 32));
         };
         Loaded += async (_, _) => { AddTab(new(Home)); await RestoreConnection(); };
         refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if (operation is null && !closed) await LoadFolder(); };
