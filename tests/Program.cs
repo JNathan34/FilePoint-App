@@ -37,6 +37,7 @@ internal static class Program
                 Console.WriteLine($"Started the real MSI update helper: {helper?.Id}");
                 return 0;
             }
+            if (args.Contains("--server-live")) { ServerSignInTests.Live(); return 0; }
             if (args.Contains("--updates-live")) { UpdateTests.Live().GetAwaiter().GetResult(); return 0; }
             UpdateTests.Run().GetAwaiter().GetResult();
             Backend().GetAwaiter().GetResult();
@@ -175,6 +176,7 @@ internal static class Program
         {
             try
             {
+                await ServerSignInTests.WorkerArtwork();
                 var clock = Stopwatch.StartNew();
                 await window.Navigate(new(folder));
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

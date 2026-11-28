@@ -10,8 +10,16 @@ using System.Windows.Media;
 
 namespace FilePoint.Desktop;
 
-internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, long Length, DateTime Modified) : INotifyPropertyChanged
+internal sealed class BrowserEntry(string name, string path, bool isDirectory, long length, DateTime modified) : INotifyPropertyChanged
 {
+    public string Name { get; } = name;
+    public string Path { get; } = path;
+    public bool IsDirectory { get; } = isDirectory;
+    public long Length { get; } = length;
+    public DateTime Modified { get; } = modified;
+    // WPF accessibility names cells through their row's ToString(). Never
+    // format artwork or include mutable presentation state in row identity.
+    public override string ToString() => DisplayName;
     private ImageSource? artwork;
     public ImageSource Artwork => artwork ?? BrowserIcons.For(this);
     internal void SetArtwork(ImageSource value) { artwork = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Artwork))); }
