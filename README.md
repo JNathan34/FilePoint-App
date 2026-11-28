@@ -1,0 +1,43 @@
+# FilePoint Desktop
+
+A separate native Windows file browser for files on your PC and your FilePoint server. Built with WPF and .NET 10. It connects directly to the FilePoint API and does not require a mounted drive, Dokan, the existing Windows client, or a browser runtime.
+
+## Use
+
+Install the matching MSI, then open **FilePoint Desktop** from Start. Alternatively, extract the portable ZIP and run `FilePoint.Desktop.exe`, keeping the `Assets` directory beside it. The packages include the .NET runtime.
+
+Local files work immediately, including local drives, USB storage and UNC network paths. Select **Connect server** to sign in with your FilePoint account and optional authenticator code. The server controls which storage sources and operations you can access. “Keep me signed in” stores only your session token, encrypted for your Windows account, in a separate FilePoint Desktop data directory. Use the account button to disconnect and forget it.
+
+- Open folders in tabs, navigate Back/Forward/Up, sort columns and search names in the current folder.
+- Preview supported images and text using the Preview button. Text previews read at most 64 KB; images at most 12 MB.
+- Copy and paste files or folders between locations, including between your PC and server. Windows Explorer file copies and incoming drops are supported. Drag local files out to Explorer, or drag local/server items into another FilePoint tab's folder view.
+- Create folders, rename items and move deleted items to the local Windows Recycle Bin or server Recycle Bin. Server recovery uses the FilePoint web app; local recovery uses Windows Recycle Bin.
+- File copies never overwrite or merge existing destination names. Cancellation discards the unfinished file; files already completed and newly created folders remain. Linked files/folders are not followed during recursive copies.
+
+**Opening server files downloads a separate local copy. Edits to that copy are not uploaded automatically.** Copy the edited file back after renaming it or removing the old server file. Server writes require FilePoint's native-files API; reads work with the existing FileBrowser API. Downloads opened in Windows apps are retained under `%LOCALAPPDATA%\FilePoint Desktop\Opened files` so they remain available to the external app.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+T / Ctrl+W | New tab / close tab |
+| Ctrl+L / Ctrl+F | Address / search this folder |
+| Alt+Left / Right / Up | Back / forward / parent |
+| F5 | Refresh |
+| Enter / F2 / Delete | Open / rename / Recycle Bin |
+| Ctrl+C / Ctrl+V | Copy / paste |
+
+## Build and verify
+
+Requires the .NET 10 SDK on Windows. There are no application NuGet dependencies.
+
+```powershell
+dotnet build src/FilePoint.Desktop -c Release
+dotnet run --project tests -c Release
+pwsh -File installer/Build.ps1 -Architecture x64
+pwsh -File installer/Build.ps1 -Architecture arm64
+```
+
+The tests exercise temporary local files, overwrite and recursion protection, cancelled transfers, a simulated authenticated server, and the actual WPF window with 10,000 files, text preview, search, filesystem updates and 720/1180/1440px geometry. They never use saved credentials from another FilePoint app. An authenticated connection to a real server still needs separate live verification.
+
+The file list uses directory enumeration metadata, batched background loading and recycled row visuals. It does not open every file to populate the list or load file contents to search names. Preview decoding and transfers run away from the UI thread. This initial version does not include automatic updates, background synchronization, content indexing, cloud placeholders, custom server folder artwork, or automatic upload of files edited in other apps.

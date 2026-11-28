@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using FilePoint.Desktop;
+
+internal static class Program
+{
+    private static int assertions;
+    private static string root = "";
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        root = Path.Combine(Path.GetTempPath(), "FilePointDesktopTests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            Backend().GetAwaiter().GetResult();
+            Ui(args);
+            Console.WriteLine($"Passed {assertions} checks.");
+            return 0;
+        }
+        catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+        finally
+        {
+            // The absolute target is a unique directory created by this test only.
+            if (Path.GetFullPath(root).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) Directory.Delete(root, true);
+        }
+    }
+
+    private static async Task Backend()
+    {
+        Check(BrowserFiles.Within(@"C:\child", @"C:\"), "Root containment");
+        Check(!BrowserFiles.Within(@"C:\ab", @"C:\a"), "Sibling prefix is not containment");
+        foreach (string name in new[] { "..", ".", "a/b", "a\\b", "CON.txt", "LPT1", "x.", " x", "x:y" })
+            Throws<IOException>(() => BrowserFiles.ChildPath(root, name), "Reject invalid filename " + name);
+        var serverHome = BrowserLocation.Parse("filepoint:///");
+        string credentialPath = Path.Combine(root, "connection.bin");
+        var saved = new SavedConnection("https://test.example/", "fixture.header.signature");
+        saved.Save(credentialPath);
+        Check(SavedConnection.Load(credentialPath) == saved, "Windows encrypted credential round trip");
+        Check(!Encoding.UTF8.GetString(File.ReadAllBytes(credentialPath)).Contains("fixture.header.signature", StringComparison.Ordinal), "Saved token is encrypted on disk");
+        Check(serverHome.IsServerHome && serverHome.Parent is null, "Server home parses without null record copy");
+        var encoded = new BrowserLocation(null, "My source", "/A + B/文.txt");
+        Check(BrowserLocation.Parse(encoded.Address) == encoded, "Remote paths round-trip Unicode and reserved characters");
+        Check(encoded.Parent!.RemotePath == "/A + B", "Remote parent");
+        Check(new BrowserLocation(null, "My source").Parent!.IsServerHome, "Source parent is server home");
+        Throws<IOException>(() => BrowserLocation.Parse("filepoint:///source/A%2FB"), "Reject encoded child traversal");
+        string source = Path.Combine(root, "source"), destination = Path.Combine(root, "destination");
+        Directory.CreateDirectory(source); Directory.CreateDirectory(destination);
+        string original = Path.Combine(source, "notes.txt");
+        await File.WriteAllTextAsync(original, "Local and server round trip ✓");
+        Directory.CreateDirectory(Path.Combine(source, "nested"));
+        await File.WriteAllTextAsync(Path.Combine(source, "nested", "child.txt"), "child");
+        await BrowserFiles.CopyAsync([original, Path.Combine(source, "nested")], destination, null, CancellationToken.None);
+        Check(await File.ReadAllTextAsync(Path.Combine(destination, "notes.txt")) == await File.ReadAllTextAsync(original), "Local copy retains content");
+        Check(File.Exists(Path.Combine(destination, "nested", "child.txt")), "Recursive directory copy");
+        await ThrowsAsync<IOException>(() => BrowserFiles.CopyAsync([original], destination, null, CancellationToken.None), "Never overwrite existing destination");
+        await ThrowsAsync<IOException>(() => BrowserFiles.CopyAsync([source], Path.Combine(source, "nested"), null, CancellationToken.None), "Reject recursive self copy");
+        string large = Path.Combine(source, "large.bin");
+        await File.WriteAllBytesAsync(large, new byte[4 * 1024 * 1024]);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await ThrowsAsync<OperationCanceledException>(() => BrowserFiles.CopyAsync([large], destination, null, cancellation.Token), "Cancelled transfer");
+        Check(!File.Exists(Path.Combine(destination, "large.bin")) && !Directory.GetFiles(destination, "*.partial").Any(), "Cancellation leaves no incomplete final file");
+        using var cancelLocal = new CancellationTokenSource();
+        await ThrowsAsync<OperationCanceledException>(() => BrowserFiles.CopyAsync([large], destination, new InlineProgress(_ => cancelLocal.Cancel()), cancelLocal.Token), "Cancel active local copy");
+        Check(!File.Exists(Path.Combine(destination, "large.bin")) && !Directory.GetFiles(destination, "*.partial").Any(), "Active local cancellation removes partial bytes");
+
+        using var storage = new BrowserStorage();
+        var localEntries = storage.Enumerate(new(source), false, CancellationToken.None).ToArray();
+        Check(localEntries.Any(item => item.Name == "notes.txt") && localEntries.Any(item => item.IsDirectory), "Offline local enumeration");
+        var hidden = Path.Combine(source, "hidden.txt"); File.WriteAllText(hidden, "hidden"); File.SetAttributes(hidden, FileAttributes.Hidden);
+        Check(!storage.Enumerate(new(source), false, CancellationToken.None).Any(item => item.Name == "hidden.txt"), "Hide hidden files");
+        Check(storage.Enumerate(new(source), true, CancellationToken.None).Any(item => item.Name == "hidden.txt"), "Show hidden files");
+        storage.CreateDirectory(new(source), "Created");
+        Check(Directory.Exists(Path.Combine(source, "Created")), "Create local directory");
+        storage.Rename(localEntries.First(item => item.Name == "notes.txt"), "renamed.txt");
+        original = Path.Combine(source, "renamed.txt");
+        Check(File.Exists(original), "Rename local file");
+
+        var handler = new ServerFixture();
+        var api = new FilePointApi(new Uri("https://filepoint.example"), handler);
+        Check(api.Login("user", "secret", "") == "test.header.signature", "Server sign-in");
+        var account = api.GetAccount();
+        storage.Connect(api, account, "filepoint.example");
+        var server = new BrowserLocation(null, "Test source");
+        Check(storage.Enumerate(new(Local: null), false, CancellationToken.None).Single().Name == "Test source", "Scoped source listing");
+        Check(storage.Enumerate(server, false, CancellationToken.None).Single().Name == "remote.txt", "Remote listing");
+        var reports = new InlineProgress(_ => { });
+        await storage.CopyAsync([original], server, reports, CancellationToken.None);
+        Check(Encoding.UTF8.GetString(handler.Files["/renamed.txt"]) == await File.ReadAllTextAsync(original), "Direct server upload commits original content");
+        string downloads = Path.Combine(root, "downloads"); Directory.CreateDirectory(downloads);
+        await storage.CopyAsync([server.Child("remote.txt").Address], new(downloads), reports, CancellationToken.None);
+        Check(File.ReadAllText(Path.Combine(downloads, "remote.txt")) == "Server text ✓", "Direct server download");
+        await storage.CopyAsync([Path.Combine(source, "nested")], server, reports, CancellationToken.None);
+        Check(handler.Files.ContainsKey("/nested/child.txt"), "Recursive server upload");
+        await storage.CopyAsync([server.Child("nested").Address], new(downloads), reports, CancellationToken.None);
+        Check(File.ReadAllText(Path.Combine(downloads, "nested", "child.txt")) == "child", "Recursive server download");
+        storage.CreateDirectory(server, "Server copy");
+        await storage.CopyAsync([server.Child("remote.txt").Address], server.Child("Server copy"), reports, CancellationToken.None);
+        Check(handler.Files.ContainsKey("/Server copy/remote.txt"), "Server-to-server copy");
+        await ThrowsAsync<IOException>(() => storage.CopyAsync([original], server, reports, CancellationToken.None), "Remote conflicts never overwrite");
+        var remote = storage.Enumerate(server, false, CancellationToken.None).First(item => item.Name == "remote.txt");
+        Check(Encoding.UTF8.GetString(await Task.Run(() => storage.Preview(remote, 6, CancellationToken.None))) == "Server", "Remote preview uses bounded byte range");
+        storage.Rename(remote, "other.txt");
+        Check(handler.Files.ContainsKey("/other.txt") && !handler.Files.ContainsKey("/remote.txt"), "Server rename");
+        storage.Recycle(storage.Enumerate(server, false, CancellationToken.None).First(item => item.Name == "other.txt"));
+        Check(!handler.Files.ContainsKey("/other.txt") && handler.Recycled, "Server recycle response verified");
+        using var cancelUpload = new CancellationTokenSource();
+        await ThrowsAsync<OperationCanceledException>(() => storage.CopyAsync([large], server, new InlineProgress(_ => cancelUpload.Cancel()), cancelUpload.Token), "Cancel active server upload");
+        Check(handler.Cancelled && !handler.Files.ContainsKey("/large.bin"), "Cancelled upload aborts server transaction");
+        Check(handler.Uploads.Count == 0, "No abandoned server transactions");
+        Console.WriteLine("Passed file safety and simulated authenticated server integration.");
+    }
+
+    private static void Ui(string[] args)
+    {
+        string folder = Path.Combine(root, "large-folder"); Directory.CreateDirectory(folder);
+        for (int i = 0; i < 10000; i++) File.WriteAllText(Path.Combine(folder, $"file-{i:D5}.txt"), "Preview content");
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        UiTheme.Load(app);
+        using var storage = new BrowserStorage();
+        var window = new BrowserWindow(storage);
+        Exception? failure = null;
+        window.Loaded += async (_, _) =>
+        {
+            try
+            {
+                var clock = Stopwatch.StartNew();
+                await window.Navigate(new(folder));
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var grid = (DataGrid)window.FindName("FilesGrid");
+                Check(grid.Items.Count == 10000, "UI loads 10,000 file rows");
+                window.UpdateLayout();
+                int realized = Enumerable.Range(0, 10000).Count(i => grid.ItemContainerGenerator.ContainerFromIndex(i) is not null);
+                Check(realized < 100, "Large directory keeps fewer than 100 row visuals");
+                Console.WriteLine($"10,000 files: {clock.ElapsedMilliseconds} ms; {realized} realized rows; process working set {Environment.WorkingSet / (1024 * 1024)} MB.");
+                var search = (TextBox)window.FindName("SearchBox");
+                search.Text = "file-00042";
+                Check(grid.Items.Count == 1, "Folder search filters visible list");
+                search.Clear();
+                foreach (int width in new[] { 720, 1180, 1440 })
+                {
+                    window.Width = width;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                    window.UpdateLayout();
+                    Check(((TextBox)window.FindName("AddressBox")).ActualWidth > 150, $"Usable address at {width}px");
+                }
+                window.Width = 1180;
+                grid.SelectedIndex = 42;
+                var preview = (System.Windows.Controls.ColumnDefinition)window.FindName("PreviewColumn");
+                preview.Width = new GridLength(270);
+                grid.SelectedIndex = 43;
+                await Task.Delay(350);
+                Check(((TextBox)window.FindName("PreviewText")).Text == "Preview content", "Live text preview");
+                await window.Navigate(new(Path.Combine(root, "destination")));
+                Check(grid.Items.Count == 2, "Navigation replaces previous list");
+                await window.Navigate(new(folder));
+                string added = Path.Combine(folder, "watcher-added.txt"); File.WriteAllText(added, "new");
+                for (int attempt = 0; attempt < 30 && grid.Items.Count != 10001; attempt++) await Task.Delay(100);
+                Check(grid.Items.Count == 10001, "Local changes refresh automatically");
+                int snapshot = Array.IndexOf(args, "--render");
+                if (snapshot >= 0)
+                {
+                    await window.Navigate(new(Path.Combine(root, "destination")));
+                    window.Width = 1180; window.Height = 760; window.UpdateLayout();
+                    var content = (FrameworkElement)window.Content;
+                    var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                    bitmap.Render(content); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    using var output = File.Create(args[snapshot + 1]); encoder.Save(output);
+                }
+                Console.WriteLine("Passed native UI, responsive geometry, virtualized rows, previews, navigation and filesystem watcher.");
+            }
+            catch (Exception error) { failure = error; }
+            finally { window.Close(); app.Shutdown(); }
+        };
+        app.Run(window);
+        if (failure is not null) throw failure;
+    }
+
+    private static void Check(bool value, string description) { if (!value) throw new InvalidOperationException(description); assertions++; }
+    private static void Throws<T>(Action action, string description) where T : Exception { try { action(); } catch (T) { assertions++; return; } throw new InvalidOperationException(description); }
+    private static async Task ThrowsAsync<T>(Func<Task> action, string description) where T : Exception { try { await action(); } catch (T) { assertions++; return; } throw new InvalidOperationException(description); }
+    private sealed class InlineProgress(Action<CopyProgress> action) : IProgress<CopyProgress> { public void Report(CopyProgress value) => action(value); }
+
+    private sealed class ServerFixture : HttpMessageHandler
+    {
+        internal Dictionary<string, byte[]> Files { get; } = new() { ["/remote.txt"] = Encoding.UTF8.GetBytes("Server text ✓") };
+        internal Dictionary<string, (string Path, MemoryStream Data)> Uploads { get; } = [];
+        private readonly HashSet<string> directories = ["/"];
+        internal bool Cancelled, Recycled;
+        protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) => Handle(request);
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(Handle(request));
+        private HttpResponseMessage Handle(HttpRequestMessage request)
+        {
+            var uri = request.RequestUri!;
+            var query = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries).Select(part => part.Split('=', 2)).ToDictionary(pair => pair[0], pair => Uri.UnescapeDataString(pair[1]));
+            string Value(string key) => query.GetValueOrDefault(key, "");
+            string endpoint = uri.AbsolutePath;
+            if (endpoint == "/api/auth/login") return new(HttpStatusCode.OK) { Content = new StringContent("test.header.signature") };
+            Check(request.Headers.Authorization?.Parameter == "test.header.signature", "Authenticated server request");
+            if (endpoint == "/api/users") return Json(new { username = "user", scopes = new[] { new { name = "Test source", scope = "/" } }, admin = true });
+            if (endpoint == "/api/resources" && request.Method == HttpMethod.Get)
+            {
+                string parent = Value("path").TrimEnd('/') + "/";
+                return Json(new
+                {
+                    folders = directories.Where(path => path.StartsWith(parent, StringComparison.Ordinal) && path != parent && !path[parent.Length..].Contains('/'))
+                        .Select(path => new { name = path[parent.Length..], size = 0, modified = DateTimeOffset.UtcNow, hidden = false }).ToArray(),
+                    files = Files.Where(pair => pair.Key.StartsWith(parent, StringComparison.Ordinal) && !pair.Key[parent.Length..].Contains('/'))
+                        .Select(pair => new { name = pair.Key[parent.Length..], size = pair.Value.Length, modified = DateTimeOffset.UtcNow, hidden = false }).ToArray()
+                });
+            }
+            if (endpoint == "/api/resources" && request.Method == HttpMethod.Delete)
+            {
+                string path = Value("path"); Files.Remove(path); Recycled = true;
+                return Json(new { recycled = new[] { new { id = "recycled-id", source = Value("source"), path, name = path.Trim('/'), isDir = false, deletedAt = DateTimeOffset.UtcNow } } });
+            }
+            if (endpoint == "/api/resources/download")
+            {
+                byte[] bytes = Files[Value("file")];
+                if (request.Method == HttpMethod.Head) return new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
+                var range = request.Headers.Range?.Ranges.Single();
+                if (range is null) return new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
+                var response = new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = new ByteArrayContent(bytes.Skip((int)range.From!).Take((int)(range.To! - range.From! + 1)).ToArray()) };
+                response.Content.Headers.ContentRange = new ContentRangeHeaderValue(range.From!.Value, range.To!.Value, bytes.Length);
+                return response;
+            }
+            if (endpoint == "/__foldericons/native-files")
+            {
+                if (request.Method == HttpMethod.Post && Value("mode") == "directory")
+                { if (!directories.Add(Value("path"))) return new(HttpStatusCode.Conflict); return Json(new { }); }
+                if (request.Method == HttpMethod.Post && Value("mode") == "create")
+                {
+                    if (Files.ContainsKey(Value("path"))) return new(HttpStatusCode.Conflict);
+                    string id = Guid.NewGuid().ToString("N"); Uploads.Add(id, (Value("path"), new MemoryStream()));
+                    return Json(new { upload = id, length = 0, revision = "new" });
+                }
+                if (request.Method == HttpMethod.Put)
+                { byte[] data = request.Content!.ReadAsByteArrayAsync().GetAwaiter().GetResult(); Uploads[Value("upload")].Data.Write(data); return Json(new { }); }
+                if (request.Method == HttpMethod.Patch)
+                {
+                    var upload = Uploads[Value("upload")]; byte[] data = upload.Data.ToArray(); Files.Add(upload.Path, data); Uploads.Remove(Value("upload"));
+                    return Json(new { length = data.Length, revision = "saved" });
+                }
+                if (request.Method == HttpMethod.Delete) { Uploads.Remove(Value("upload")); Cancelled = true; return Json(new { }); }
+                if (request.Method == HttpMethod.Post && Value("mode") == "rename")
+                { byte[] data = Files[Value("path")]; Files.Remove(Value("path")); Files.Add(Value("destination"), data); return Json(new { length = data.Length, revision = "renamed" }); }
+            }
+            throw new InvalidOperationException("Unexpected fixture request: " + request.Method + " " + uri);
+        }
+        private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
+    }
+}
