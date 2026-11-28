@@ -29,7 +29,7 @@ internal partial class BrowserWindow
         {
             Source = WallpaperImage.Source, Width = width, Height = height,
             Stretch = Stretch.UniformToFill,
-            Effect = new BlurEffect { Radius = 26, RenderingBias = RenderingBias.Quality }
+            Effect = new BlurEffect { Radius = 26 * appearance.BlurStrength, RenderingBias = RenderingBias.Quality }
         };
         image.Measure(new Size(width, height)); image.Arrange(new Rect(0, 0, width, height));
         var backdrop = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);

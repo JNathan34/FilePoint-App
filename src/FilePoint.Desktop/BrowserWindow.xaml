@@ -87,7 +87,7 @@
         </Style>
     </Window.Resources>
     <Grid Background="#1B242B">
-        <Image x:Name="WallpaperImage" Stretch="UniformToFill" IsHitTestVisible="False" CacheMode="BitmapCache"><Image.Effect><BlurEffect Radius="18" RenderingBias="Performance" /></Image.Effect></Image>
+        <Image x:Name="WallpaperImage" Stretch="UniformToFill" IsHitTestVisible="False" CacheMode="BitmapCache"><Image.Effect><BlurEffect x:Name="WallpaperBlur" Radius="0" RenderingBias="Performance" /></Image.Effect></Image>
         <Border x:Name="WallpaperShade" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3803080C" Offset="0" /><GradientStop Color="#6B03080C" Offset="1" /></LinearGradientBrush></Border.Background></Border>
         <Grid>
             <Grid.RowDefinitions><RowDefinition x:Name="TabsRow" Height="0" /><RowDefinition Height="60" /><RowDefinition Height="50" /><RowDefinition Height="*" /><RowDefinition Height="0" /></Grid.RowDefinitions>

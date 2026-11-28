@@ -568,6 +568,7 @@ internal partial class BrowserWindow
     private void ApplyAppearance()
     {
         bool glass = appearance.Transparency && !SystemParameters.HighContrast;
+        WallpaperBlur.Radius = 18 * appearance.BlurStrength;
         foreach (var pair in new[]
         {
             ("SurfaceBrush", glass ? "#70080F15" : "#1B242B"), ("ContentBrush", glass ? "#29070D12" : "#1B242B"),
@@ -593,6 +594,8 @@ internal sealed class DesktopAppearance
     internal string? StoragePath { get; init; }
     public bool Wallpaper { get; set; } = true;
     public bool Transparency { get; set; } = true;
+    public int BlurPercent { get; set; } = 5;
+    internal double BlurStrength => Math.Clamp(BlurPercent, 0, 100) / 100.0;
     public string? CustomWallpaper { get; set; }
     public List<string> PinnedFolders { get; set; } = [];
     private static string SettingsPath => Path.Combine(DesktopPaths.DataPath, "appearance.json");
