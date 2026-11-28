@@ -14,13 +14,13 @@ using FilePoint.Desktop;
 
 internal static class SidebarTests
 {
-    internal static async Task Run()
+    internal static async Task Run(string homePath)
     {
         using var storage = new BrowserStorage();
         var api = new FilePointApi(new Uri("https://filepoint.example"), new HomeFixture());
         api.UseToken("test.header.signature");
         storage.Connect(api, new Account("test", [new("Home", "/")], true, null), "filepoint.example");
-        var window = new BrowserWindow(storage, restoreSession: false);
+        var window = new BrowserWindow(storage, restoreSession: false, homeLayout: HomeLayout.Load(homePath));
         try
         {
             window.Show();

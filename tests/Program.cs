@@ -29,6 +29,16 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
+            if (args.Contains("--home-preview"))
+            {
+                var previewApp = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose }; UiTheme.Load(previewApp);
+                using var previewStorage = new BrowserStorage(Path.Combine(root, "preview-icons"));
+                var previewWindow = new BrowserWindow(previewStorage, restoreSession: false,
+                    appearance: new DesktopAppearance { StoragePath = Path.Combine(root, "preview-appearance.json") },
+                    homeLayout: HomeLayout.Load(Path.Combine(root, "preview-home.json")));
+                previewWindow.Loaded += (_, _) => previewWindow.Title = "Home customisation preview";
+                previewApp.Run(previewWindow); return 0;
+            }
             if (args.Length == 2 && args[0] == "--apply-update")
             {
                 using var current = Process.GetCurrentProcess();
@@ -37,9 +47,10 @@ internal static class Program
                 Console.WriteLine($"Started the real MSI update helper: {helper?.Id}");
                 return 0;
             }
-            if (args.Contains("--server-live")) { ServerSignInTests.Live(); return 0; }
+            if (args.Contains("--server-live")) { ServerSignInTests.Live(Path.Combine(root, "live-home.json")); return 0; }
             if (args.Contains("--updates-live")) { UpdateTests.Live().GetAwaiter().GetResult(); return 0; }
             UpdateTests.Run().GetAwaiter().GetResult();
+            HomeLayoutTests.Run(root);
             Backend().GetAwaiter().GetResult();
             Ui(args);
             Console.WriteLine($"Passed {assertions} checks.");
@@ -170,14 +181,16 @@ internal static class Program
         int iconSnapshot = Array.IndexOf(args, "--render");
         IconTests.Run(iconSnapshot >= 0 ? Path.ChangeExtension(args[iconSnapshot + 1], ".icons.png") : null);
         using var storage = new BrowserStorage(Path.Combine(root, "storage-icon-cache"));
-        var window = new BrowserWindow(storage, restoreSession: false, appearance: new DesktopAppearance { StoragePath = Path.Combine(root, "appearance.json") });
+        var window = new BrowserWindow(storage, restoreSession: false, appearance: new DesktopAppearance { StoragePath = Path.Combine(root, "appearance.json") }, homeLayout: HomeLayout.Load(Path.Combine(root, "home.json")));
         Exception? failure = null;
         window.Loaded += async (_, _) =>
         {
             try
             {
                 await ServerSignInTests.WorkerArtwork();
-                await SidebarTests.Run();
+                await SidebarTests.Run(Path.Combine(root, "sidebar-home.json"));
+                int editorSnapshot = Array.IndexOf(args, "--render-home-editor");
+                await HomeLayoutTests.Editor(window, Path.Combine(root, "editor-home.json"), editorSnapshot >= 0 ? args[editorSnapshot + 1] : null);
                 var clock = Stopwatch.StartNew();
                 await window.Navigate(new(folder));
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -227,8 +240,8 @@ internal static class Program
                     var frame = (Border)homeButton.Template.FindName("Frame", homeButton);
                     Check(((SolidColorBrush)frame.BorderBrush).Color.A == 0 && homeButton.FocusVisualStyle is not null,
                         "Button focus leaves the mouse border neutral while preserving keyboard focus visuals");
-                    Check(((WrapPanel)window.FindName("HomeDrives")).Children.Count > 0, "Home has real drive cards");
-                    Check(((WrapPanel)window.FindName("HomeFolders")).Children.Count >= 4, "Home includes local folder cards");
+                    Check(window.HomePanel("drives").Children.Count > 0, "Home has real drive cards");
+                    Check(window.HomePanel("folders").Children.Count >= 4, "Home includes local folder cards");
                     Check(((Image)window.FindName("WallpaperImage")).Source is not null, "Web wallpaper loads from the bundled asset");
                     Check(((TreeView)window.FindName("Sidebar")).Items.Count > 0, "Expandable navigation is mounted");
                     window.Width = 1180; window.Height = 760;

@@ -56,3 +56,12 @@ The file list uses directory enumeration metadata, batched background loading an
 Click the **gear beside Search**, or **More > Settings and updates**. The window shows the installed FilePoint Desktop version, last successful check and automatic-check preference. Choose **Update and restart** when an update is available. FilePoint Desktop verifies the matching MSI before installing, then reopens automatically. Finish or cancel transfers first. Portable copies use the ZIP linked through Release notes.
 
 **FilePoint Desktop** is the full file manager. **FilePoint Lite** adds server folders to Windows File Explorer. **FilePoint Server** hosts the files and web interface.
+
+
+## Customising Home
+
+Open **Customise Home** from the Home page or the More menu. Select a section on the left, then tick the cards you want to show. Click a card's label to select it; use the arrows to reorder it or **Move to section** to place it elsewhere. You can select several cards with Ctrl or Shift. Create and rename sections with the section buttons. Removing a section keeps its cards in another section.
+
+Use **Pin folder** to choose local folders, or right-click a local/server folder in the file list and choose **Pin folder to Home**. The More menu also offers **Pin current folder to Home**. Choose the destination section when asked. Right-click Home cards for rename, visibility and ordering controls. Drag cards within or between sections, and drag section headings to reorder sections. Click a section heading to collapse or expand it.
+
+The editor also controls columns, compact cards, details, capacity bars and disconnected drives. Click **Save changes** to apply edits or **Cancel** to discard them. **Reset layout** restores the default sections and keeps your pins. Home saves locally with a previous-version backup; server pins stay separate for each signed-in account. Appearance settings, including blur, are stored separately.

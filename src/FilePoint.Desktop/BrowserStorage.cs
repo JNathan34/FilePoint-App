@@ -49,11 +49,12 @@ internal sealed class BrowserStorage : IDisposable
     private FolderIcons? folderIcons;
     internal Account? Account { get; private set; }
     internal string? Server { get; private set; }
+    internal string? AccountIdentity { get; private set; }
     internal bool Connected => api is not null;
 
     internal void Disconnect()
     {
-        api?.Dispose(); api = null; folderIcons = null; Account = null; Server = null;
+        api?.Dispose(); api = null; folderIcons = null; Account = null; Server = null; AccountIdentity = null;
     }
 
     internal void Connect(FilePointApi connectedApi, Account account, string server)
@@ -63,9 +64,18 @@ internal sealed class BrowserStorage : IDisposable
         string identity = connectedApi.ServerAddress.AbsoluteUri + "\n" + account.Username + "\n"
             + System.Text.Json.JsonSerializer.Serialize(account.Scopes);
         string cacheKey = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
+        AccountIdentity = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(connectedApi.ServerAddress.AbsoluteUri + "\n" + account.Username)));
         folderIcons = new FolderIcons(Path.Combine(iconCacheRoot, cacheKey));
         Account = account;
         Server = server;
+    }
+
+    internal Dictionary<string, StorageVolume> HomeVolumes()
+    {
+        try { return Api.GetIcons("Home", "").Storage ?? []; }
+        // Capacity is optional: scoped accounts may not have access to Home.
+        catch (Exception error) when (error is System.Net.Http.HttpRequestException or IOException or System.Text.Json.JsonException)
+        { return []; }
     }
 
     private FilePointApi Api => api ?? throw new IOException("Connect to your FilePoint server first. Local files are available offline.");

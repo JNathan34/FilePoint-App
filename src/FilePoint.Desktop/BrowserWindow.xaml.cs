@@ -41,10 +41,11 @@ internal partial class BrowserWindow : Window
     private BrowserLocation Location => Current.Location;
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-    internal BrowserWindow(BrowserStorage storage, bool restoreSession = true, DesktopAppearance? appearance = null)
+    internal BrowserWindow(BrowserStorage storage, bool restoreSession = true, DesktopAppearance? appearance = null, HomeLayout? homeLayout = null)
     {
         this.storage = storage;
         this.appearance = appearance ?? DesktopAppearance.Load();
+        this.homeLayout = homeLayout ?? HomeLayout.Load();
         InitializeComponent();
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.ico")));
         UiTheme.StyleCaption(this);

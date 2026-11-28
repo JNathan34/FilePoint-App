@@ -360,107 +360,6 @@ internal partial class BrowserWindow
     private async void GoHome(object sender, RoutedEventArgs args) => await Navigate(BrowserLocation.DesktopHome);
     private void ClearSearch(object sender, RoutedEventArgs args) => SearchBox.Clear();
 
-    private sealed record HomeTile(string Name, BrowserLocation Location, string Symbol, string? Detail = null, double? Used = null, bool Network = false);
-
-    private async Task RefreshDashboard(CancellationToken cancellation)
-    {
-        HomeDrives.Children.Clear(); HomeFolders.Children.Clear(); HomeServers.Children.Clear(); HomeNetworks.Children.Clear();
-        // Paint usable cards before reading capacities. An unavailable drive
-        // must not leave Home empty or block opening a local folder.
-        var seedDrives = DriveInfo.GetDrives();
-        var slots = new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
-        foreach (var drive in seedDrives)
-        {
-            bool network = drive.DriveType == DriveType.Network;
-            var card = HomeCard(new("Drive " + drive.Name.TrimEnd('\\'), new(drive.Name), BrowserIcons.DriveSymbol(drive.DriveType), network ? "Network drive" : "Loading capacity…"));
-            slots.Add(drive.Name, card);
-            (network ? HomeNetworks : HomeDrives).Children.Add(card);
-        }
-        foreach (var tile in new[]
-        {
-            new HomeTile("Documents", new(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)), "article"),
-            new HomeTile("Gallery", new(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)), "image"),
-            new HomeTile("Downloads", new(Path.Combine(Home, "Downloads")), "download"),
-            new HomeTile("Your files", new(Home), "person")
-        }) HomeFolders.Children.Add(HomeCard(tile));
-        foreach (string path in appearance.PinnedFolders.Take(32)) HomeFolders.Children.Add(HomeCard(new(new BrowserLocation(path).Name, new(path), "folder")));
-        if (storage.Connected)
-            foreach (var scope in storage.Account!.Scopes) HomeServers.Children.Add(HomeCard(new(scope.Name, new(null, scope.Name), "cloud", storage.Server)));
-        else
-        {
-            var button = HomeCard(new("Connect FilePoint server", new(Local: null), "cloud", "Sign in to browse your server files"));
-            HomeServers.Children.Add(button);
-        }
-        ResizeHomeCards();
-        var drives = await Task.Run(() =>
-        {
-            var list = new List<HomeTile>();
-            foreach (var drive in seedDrives)
-            {
-                cancellation.ThrowIfCancellationRequested();
-                string name = "Drive " + drive.Name.TrimEnd('\\');
-                string detail = "Open drive"; double? used = null; bool network = false;
-                try
-                {
-                    network = drive.DriveType == DriveType.Network;
-                    if (drive.DriveType is DriveType.Fixed or DriveType.Removable && drive.IsReady)
-                    {
-                        long total = drive.TotalSize, free = drive.AvailableFreeSpace;
-                        if (!string.IsNullOrWhiteSpace(drive.VolumeLabel)) name = drive.VolumeLabel + " (" + drive.Name[..2] + ")";
-                        detail = BrowserEntry.FormatSize(free) + " free of " + BrowserEntry.FormatSize(total);
-                        used = total > 0 ? 100.0 * (total - free) / total : 0;
-                    }
-                    else detail = drive.DriveType == DriveType.Network ? "Network drive" : "Removable storage";
-                }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { detail = "Unavailable · open to retry"; }
-                list.Add(new(name, new(drive.Name), BrowserIcons.DriveSymbol(drive.DriveType), detail, used, network));
-            }
-            return list;
-        }, cancellation);
-        cancellation.ThrowIfCancellationRequested(); if (closed || !Location.IsDashboard) return;
-        foreach (var tile in drives)
-        {
-            var card = slots[tile.Location.Local!];
-            card.Content = HomeCard(tile).Content;
-            AutomationProperties.SetName(card, tile.Name);
-        }
-        ResizeHomeCards();
-    }
-
-    private Button HomeCard(HomeTile tile)
-    {
-        var panel = new DockPanel();
-        panel.Children.Add(new Image { Source = BrowserIcons.Place(tile.Symbol), Width = 40, Height = 40, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = tile.Name, FontSize = 16, TextTrimming = TextTrimming.CharacterEllipsis });
-        if (tile.Used is { } used)
-            text.Children.Add(new ProgressBar { Value = used, Height = 6, Maximum = 100, Margin = new Thickness(0, 7, 0, 5), Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Foreground = new SolidColorBrush(Color.FromRgb(33, 150, 243)), BorderThickness = new Thickness(0), MaxWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, Width = 192 });
-        if (tile.Detail is not null) text.Children.Add(new TextBlock { Text = tile.Detail, FontSize = 13, Foreground = (Brush)FindResource("MutedBrush"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, tile.Used.HasValue ? 0 : 5, 0, 0) });
-        panel.Children.Add(text);
-        var button = new Button { Content = panel, Style = (Style)FindResource("HomeCard"), ToolTip = tile.Location.Address };
-        AutomationProperties.SetName(button, tile.Name);
-        button.Click += async (_, _) => { if (tile.Location.IsServerHome && !storage.Connected) ConnectServer(button, new RoutedEventArgs()); else await Navigate(tile.Location); };
-        return button;
-    }
-
-    private void DashboardScrolled(object sender, ScrollChangedEventArgs args)
-    {
-        if (args.VerticalChange == 0) return;
-        foreach (var panel in new[] { HomeDrives, HomeFolders, HomeServers, HomeNetworks })
-            foreach (var card in panel.Children.OfType<Button>())
-                if (card.Template.FindName("Card", card) is GlassBorder backdrop) backdrop.InvalidateVisual();
-    }
-
-    private void DashboardSizeChanged(object sender, SizeChangedEventArgs args) => ResizeHomeCards();
-    private void ResizeHomeCards()
-    {
-        if (Dashboard is null) return;
-        double width = Math.Max(200, Dashboard.ActualWidth - 48);
-        int columns = width >= 1000 ? 3 : width >= 550 ? 2 : 1;
-        foreach (var panel in new[] { HomeDrives, HomeFolders, HomeServers, HomeNetworks })
-            foreach (var card in panel.Children.OfType<Button>()) card.Width = Math.Max(180, width / columns - 18);
-    }
-
     private static ContextMenu Menu(FrameworkElement target) => new() { PlacementTarget = target, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
     private static string MenuSymbol(string label) => label switch
     {
@@ -505,6 +404,8 @@ internal partial class BrowserWindow
     private void MoreMenu(object sender, RoutedEventArgs args)
     {
         var menu = Menu((FrameworkElement)sender);
+        AddMenu(menu, "Customise Home…", CustomiseHome);
+        if (!Location.IsDashboard && !Location.IsServerHome) AddMenu(menu, "Pin current folder to Home…", PinCurrentToHome);
         AddMenu(menu, "Settings and updates…", () => Dispatcher.BeginInvoke(new Action(ShowSettings)));
         AddMenu(menu, "New tab", () => NewTab(sender, args));
         AddMenu(menu, storage.Connected ? "Manage server · " + storage.Account!.Username : "Connect server…", () => ConnectServer(sender, args));

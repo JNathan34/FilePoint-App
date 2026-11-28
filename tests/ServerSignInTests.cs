@@ -13,7 +13,7 @@ using FilePoint.Desktop;
 
 internal static class ServerSignInTests
 {
-    internal static void Live()
+    internal static void Live(string homePath)
     {
         var saved = SavedConnection.Load() ?? throw new IOException("No saved Desktop connection is available.");
         using var api = new FilePointApi(new Uri(saved.Address));
@@ -22,7 +22,7 @@ internal static class ServerSignInTests
         storage.Connect(api, account, new Uri(saved.Address).Host);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         UiTheme.Load(app);
-        var window = new BrowserWindow(storage, restoreSession: false);
+        var window = new BrowserWindow(storage, restoreSession: false, homeLayout: HomeLayout.Load(homePath));
         Exception? failure = null;
         window.Loaded += async (_, _) =>
         {
