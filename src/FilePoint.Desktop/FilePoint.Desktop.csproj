@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>FilePoint.Desktop</AssemblyName>
     <ApplicationIcon>Assets\FilePoint.ico</ApplicationIcon>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>

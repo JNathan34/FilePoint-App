@@ -24,6 +24,7 @@
               <File Source="$(var.PublishDir)\Assets\MaterialSymbolsOutlined.ttf" CompanionFile="DesktopExecutable" />
               <File Source="$(var.PublishDir)\Assets\MaterialSymbolsOutlined.codepoints" />
               <File Source="$(var.PublishDir)\Assets\MaterialSymbols-LICENSE.txt" />
+              <?include IconAssets.wxi?>
               <RemoveFolder Id="RemoveAssets" On="uninstall" />
             </Component>
           </Directory>

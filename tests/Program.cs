@@ -139,6 +139,8 @@ internal static class Program
         for (int i = 0; i < 10000; i++) File.WriteAllText(Path.Combine(folder, $"file-{i:D5}.txt"), "Preview content");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         UiTheme.Load(app);
+        int iconSnapshot = Array.IndexOf(args, "--render");
+        IconTests.Run(iconSnapshot >= 0 ? Path.ChangeExtension(args[iconSnapshot + 1], ".icons.png") : null);
         using var storage = new BrowserStorage();
         var window = new BrowserWindow(storage, restoreSession: false, appearance: new DesktopAppearance { StoragePath = Path.Combine(root, "appearance.json") });
         Exception? failure = null;

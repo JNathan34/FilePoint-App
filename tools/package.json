@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "name": "filepoint-icon-assets",
+  "scripts": { "icons": "node build-icons.cjs" },
+  "devDependencies": { "@resvg/resvg-js": "2.6.2" }
+}

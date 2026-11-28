@@ -21,8 +21,6 @@ internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, 
     public string Size => IsDirectory ? "" : FormatSize(Length);
     public string Date => RelativeDate(Modified);
     public string FullDate => Modified == DateTime.MinValue ? "" : Modified.ToString("f");
-    public string Glyph => IsDirectory ? "\uE8B7" : "\uE7C3";
-    public string IconLabel => System.IO.Path.GetExtension(Name).TrimStart('.').ToUpperInvariant() is { Length: > 0 } ext ? ext[..Math.Min(ext.Length, 4)] : "FILE";
     public string IconColor => IsDirectory ? "#EDC878" : System.IO.Path.GetExtension(Name).ToLowerInvariant() switch
     {
         ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".svg" => "#C0A3F5",
@@ -33,7 +31,6 @@ internal sealed record BrowserEntry(string Name, string Path, bool IsDirectory, 
         ".js" or ".ts" or ".cs" or ".py" or ".html" or ".json" => "#8CCCD6",
         _ => "#98BDFA"
     };
-    public string IconBackground => "#20" + IconColor.TrimStart('#');
 
     private static string RelativeDate(DateTime modified)
     {

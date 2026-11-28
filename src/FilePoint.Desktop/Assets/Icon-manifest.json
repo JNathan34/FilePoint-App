@@ -1,0 +1,1128 @@
+{
+  "extensions": {
+    "7z": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "aab": {
+      "material": "android",
+      "color": "#8bc34a"
+    },
+    "accdb": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-access-2019.png",
+      "fallback": "database",
+      "documentBadge": true,
+      "accent": "#A4373A",
+      "asset": "Icon-96-microsoft-access-2019.png"
+    },
+    "accde": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-access-2019.png",
+      "fallback": "database",
+      "documentBadge": true,
+      "accent": "#A4373A",
+      "asset": "Icon-96-microsoft-access-2019.png"
+    },
+    "accdt": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-access-2019.png",
+      "fallback": "database",
+      "documentBadge": true,
+      "accent": "#A4373A",
+      "asset": "Icon-96-microsoft-access-2019.png"
+    },
+    "ai": {
+      "material": "draw",
+      "color": "#ff9800"
+    },
+    "apk": {
+      "material": "android",
+      "color": "#8bc34a"
+    },
+    "appx": {
+      "material": "window",
+      "color": "#42a5f5"
+    },
+    "azw": {
+      "material": "menu_book",
+      "color": "#ab47bc"
+    },
+    "azw3": {
+      "material": "menu_book",
+      "color": "#ab47bc"
+    },
+    "bash": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bash/bash-original.svg",
+      "fallback": "code",
+      "asset": "Icon-bash-bash-original.png"
+    },
+    "blend": {
+      "material": "deployed_code",
+      "color": "#26c6da"
+    },
+    "bz2": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "c": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg",
+      "fallback": "code",
+      "asset": "Icon-c-c-original.png"
+    },
+    "cc": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+      "fallback": "code",
+      "asset": "Icon-cplusplus-cplusplus-original.png"
+    },
+    "cer": {
+      "material": "key",
+      "color": "#ffd54f"
+    },
+    "cfg": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    "cjs": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+      "fallback": "code",
+      "asset": "Icon-javascript-javascript-original.png"
+    },
+    "conf": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    "config": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    "cpp": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+      "fallback": "code",
+      "asset": "Icon-cplusplus-cplusplus-original.png"
+    },
+    "crt": {
+      "material": "key",
+      "color": "#ffd54f"
+    },
+    "cs": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg",
+      "fallback": "code",
+      "asset": "Icon-csharp-csharp-original.png"
+    },
+    "css": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
+      "fallback": "code",
+      "asset": "Icon-css3-css3-original.png"
+    },
+    "csv": {
+      "material": "table",
+      "color": "#66bb6a"
+    },
+    "cxx": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+      "fallback": "code",
+      "asset": "Icon-cplusplus-cplusplus-original.png"
+    },
+    "dart": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg",
+      "fallback": "code",
+      "asset": "Icon-dart-dart-original.png"
+    },
+    "db": {
+      "material": "database",
+      "color": "#42a5f5"
+    },
+    "deb": {
+      "material": "inventory_2",
+      "color": "#ffb74d"
+    },
+    "dmg": {
+      "material": "album",
+      "color": "#b39ddb"
+    },
+    "doc": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#185ABD",
+      "asset": "Icon-96-microsoft-word-2025.png"
+    },
+    "docm": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#185ABD",
+      "asset": "Icon-96-microsoft-word-2025.png"
+    },
+    "docx": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#185ABD",
+      "asset": "Icon-96-microsoft-word-2025.png"
+    },
+    "dot": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#185ABD",
+      "asset": "Icon-96-microsoft-word-2025.png"
+    },
+    "dotm": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#185ABD",
+      "asset": "Icon-96-microsoft-word-2025.png"
+    },
+    "dotx": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#185ABD",
+      "asset": "Icon-96-microsoft-word-2025.png"
+    },
+    "eot": {
+      "material": "font_download",
+      "color": "#26c6da"
+    },
+    "eps": {
+      "material": "draw",
+      "color": "#ff9800"
+    },
+    "epub": {
+      "material": "menu_book",
+      "color": "#ab47bc"
+    },
+    "exe": {
+      "material": "window",
+      "color": "#42a5f5"
+    },
+    "fbx": {
+      "material": "deployed_code",
+      "color": "#26c6da"
+    },
+    "glb": {
+      "material": "deployed_code",
+      "color": "#26c6da"
+    },
+    "gltf": {
+      "material": "deployed_code",
+      "color": "#26c6da"
+    },
+    "go": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
+      "fallback": "code",
+      "asset": "Icon-go-go-original.png"
+    },
+    "groovy": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/groovy/groovy-original.svg",
+      "fallback": "code",
+      "asset": "Icon-groovy-groovy-original.png"
+    },
+    "gz": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "h": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg",
+      "fallback": "code",
+      "asset": "Icon-c-c-original.png"
+    },
+    "hpp": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+      "fallback": "code",
+      "asset": "Icon-cplusplus-cplusplus-original.png"
+    },
+    "htm": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+      "fallback": "code",
+      "asset": "Icon-html5-html5-original.png"
+    },
+    "html": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+      "fallback": "code",
+      "asset": "Icon-html5-html5-original.png"
+    },
+    "img": {
+      "material": "album",
+      "color": "#b39ddb"
+    },
+    "ini": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    "ipynb": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg",
+      "fallback": "code",
+      "asset": "Icon-jupyter-jupyter-original.png"
+    },
+    "iso": {
+      "material": "album",
+      "color": "#b39ddb"
+    },
+    "jar": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg",
+      "fallback": "code",
+      "asset": "Icon-java-java-original.png"
+    },
+    "java": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg",
+      "fallback": "code",
+      "asset": "Icon-java-java-original.png"
+    },
+    "js": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+      "fallback": "code",
+      "asset": "Icon-javascript-javascript-original.png"
+    },
+    "json": {
+      "material": "data_object",
+      "color": "#fbc02d"
+    },
+    "jsonc": {
+      "material": "data_object",
+      "color": "#fbc02d"
+    },
+    "jsx": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+      "fallback": "code",
+      "asset": "Icon-react-react-original.png"
+    },
+    "key": {
+      "material": "slideshow",
+      "color": "#ffa726"
+    },
+    "kt": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg",
+      "fallback": "code",
+      "asset": "Icon-kotlin-kotlin-original.png"
+    },
+    "kts": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg",
+      "fallback": "code",
+      "asset": "Icon-kotlin-kotlin-original.png"
+    },
+    "log": {
+      "material": "description",
+      "color": "#b0bec5"
+    },
+    "lua": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/lua/lua-original.svg",
+      "fallback": "code",
+      "asset": "Icon-lua-lua-original.png"
+    },
+    "map": {
+      "material": "data_object",
+      "color": "#fbc02d"
+    },
+    "markdown": {
+      "material": "markdown",
+      "color": "#90caf9"
+    },
+    "md": {
+      "material": "markdown",
+      "color": "#90caf9"
+    },
+    "mdb": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-access-2019.png",
+      "fallback": "database",
+      "documentBadge": true,
+      "accent": "#A4373A",
+      "asset": "Icon-96-microsoft-access-2019.png"
+    },
+    "mdown": {
+      "material": "markdown",
+      "color": "#90caf9"
+    },
+    "mjs": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+      "fallback": "code",
+      "asset": "Icon-javascript-javascript-original.png"
+    },
+    "mobi": {
+      "material": "menu_book",
+      "color": "#ab47bc"
+    },
+    "msi": {
+      "material": "window",
+      "color": "#42a5f5"
+    },
+    "msix": {
+      "material": "window",
+      "color": "#42a5f5"
+    },
+    "numbers": {
+      "material": "table",
+      "color": "#66bb6a"
+    },
+    "obj": {
+      "material": "deployed_code",
+      "color": "#26c6da"
+    },
+    "odp": {
+      "material": "slideshow",
+      "color": "#ffa726"
+    },
+    "ods": {
+      "material": "table",
+      "color": "#66bb6a"
+    },
+    "odt": {
+      "material": "description",
+      "color": "#42a5f5"
+    },
+    "one": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-onenote-2025.png",
+      "fallback": "description",
+      "documentBadge": true,
+      "accent": "#7719AA",
+      "asset": "Icon-96-microsoft-onenote-2025.png"
+    },
+    "otf": {
+      "material": "font_download",
+      "color": "#26c6da"
+    },
+    "p12": {
+      "material": "key",
+      "color": "#ffd54f"
+    },
+    "pages": {
+      "material": "description",
+      "color": "#42a5f5"
+    },
+    "pdf": {
+      "material": "picture_as_pdf",
+      "color": "#ef5350"
+    },
+    "pem": {
+      "material": "key",
+      "color": "#ffd54f"
+    },
+    "pfx": {
+      "material": "key",
+      "color": "#ffd54f"
+    },
+    "php": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
+      "fallback": "code",
+      "asset": "Icon-php-php-original.png"
+    },
+    "phtml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
+      "fallback": "code",
+      "asset": "Icon-php-php-original.png"
+    },
+    "pkg": {
+      "material": "inventory_2",
+      "color": "#ffb74d"
+    },
+    "pl": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/perl/perl-original.svg",
+      "fallback": "code",
+      "asset": "Icon-perl-perl-original.png"
+    },
+    "pm": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/perl/perl-original.svg",
+      "fallback": "code",
+      "asset": "Icon-perl-perl-original.png"
+    },
+    "pot": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "potx": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "pps": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "ppsx": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "ppt": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "pptm": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "pptx": {
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "fallback": "slideshow",
+      "documentBadge": true,
+      "accent": "#D24726",
+      "asset": "Icon-96-microsoft-powerpoint-2019.png"
+    },
+    "properties": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    "ps1": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/powershell/powershell-original.svg",
+      "fallback": "code",
+      "asset": "Icon-powershell-powershell-original.png"
+    },
+    "psd": {
+      "material": "image",
+      "color": "#42a5f5"
+    },
+    "psm1": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/powershell/powershell-original.svg",
+      "fallback": "code",
+      "asset": "Icon-powershell-powershell-original.png"
+    },
+    "py": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "pyw": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "pyx": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "r": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/r/r-original.svg",
+      "fallback": "code",
+      "asset": "Icon-r-r-original.png"
+    },
+    "rar": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "rb": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ruby/ruby-original.svg",
+      "fallback": "code",
+      "asset": "Icon-ruby-ruby-original.png"
+    },
+    "rpm": {
+      "material": "inventory_2",
+      "color": "#ffb74d"
+    },
+    "rs": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
+      "fallback": "code",
+      "asset": "Icon-rust-rust-original.png"
+    },
+    "rtf": {
+      "material": "description",
+      "color": "#b0bec5"
+    },
+    "sass": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sass/sass-original.svg",
+      "fallback": "code",
+      "asset": "Icon-sass-sass-original.png"
+    },
+    "scala": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scala/scala-original.svg",
+      "fallback": "code",
+      "asset": "Icon-scala-scala-original.png"
+    },
+    "scss": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sass/sass-original.svg",
+      "fallback": "code",
+      "asset": "Icon-sass-sass-original.png"
+    },
+    "sh": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bash/bash-original.svg",
+      "fallback": "code",
+      "asset": "Icon-bash-bash-original.png"
+    },
+    "sql": {
+      "material": "database",
+      "color": "#42a5f5"
+    },
+    "sqlite": {
+      "material": "database",
+      "color": "#42a5f5"
+    },
+    "sqlite3": {
+      "material": "database",
+      "color": "#42a5f5"
+    },
+    "stl": {
+      "material": "deployed_code",
+      "color": "#26c6da"
+    },
+    "svelte": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/svelte/svelte-original.svg",
+      "fallback": "code",
+      "asset": "Icon-svelte-svelte-original.png"
+    },
+    "svg": {
+      "material": "draw",
+      "color": "#ff9800"
+    },
+    "swift": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swift/swift-original.svg",
+      "fallback": "code",
+      "asset": "Icon-swift-swift-original.png"
+    },
+    "tar": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "tgz": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "toml": {
+      "material": "settings",
+      "color": "#ffca28"
+    },
+    "torrent": {
+      "material": "download",
+      "color": "#42a5f5"
+    },
+    "ts": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
+      "fallback": "code",
+      "asset": "Icon-typescript-typescript-original.png"
+    },
+    "tsv": {
+      "material": "table",
+      "color": "#66bb6a"
+    },
+    "tsx": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+      "fallback": "code",
+      "asset": "Icon-react-react-original.png"
+    },
+    "ttf": {
+      "material": "font_download",
+      "color": "#26c6da"
+    },
+    "txt": {
+      "material": "description",
+      "color": "#b0bec5"
+    },
+    "vue": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg",
+      "fallback": "code",
+      "asset": "Icon-vuejs-vuejs-original.png"
+    },
+    "woff": {
+      "material": "font_download",
+      "color": "#26c6da"
+    },
+    "woff2": {
+      "material": "font_download",
+      "color": "#26c6da"
+    },
+    "xcf": {
+      "material": "image",
+      "color": "#42a5f5"
+    },
+    "xls": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xlsb": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xlsm": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xlsx": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xlt": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xltm": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xltx": {
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "fallback": "table",
+      "documentBadge": true,
+      "accent": "#107C41",
+      "asset": "Icon-96-microsoft-excel-2025.png"
+    },
+    "xml": {
+      "material": "code",
+      "color": "#ff9800"
+    },
+    "xsd": {
+      "material": "code",
+      "color": "#ff9800"
+    },
+    "xsl": {
+      "material": "code",
+      "color": "#ff9800"
+    },
+    "xslt": {
+      "material": "code",
+      "color": "#ff9800"
+    },
+    "xz": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "yaml": {
+      "material": "settings",
+      "color": "#ffca28"
+    },
+    "yml": {
+      "material": "settings",
+      "color": "#ffca28"
+    },
+    "zip": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    },
+    "zsh": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bash/bash-original.svg",
+      "fallback": "code",
+      "asset": "Icon-bash-bash-original.png"
+    },
+    "zst": {
+      "material": "folder_zip",
+      "color": "#ffb74d"
+    }
+  },
+  "names": {
+    ".env": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    ".gitattributes": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+      "fallback": "source",
+      "asset": "Icon-git-git-original.png"
+    },
+    ".gitignore": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+      "fallback": "source",
+      "asset": "Icon-git-git-original.png"
+    },
+    ".gitmodules": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+      "fallback": "source",
+      "asset": "Icon-git-git-original.png"
+    },
+    "build.gradle": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg",
+      "fallback": "construction",
+      "asset": "Icon-gradle-gradle-original.png"
+    },
+    "cargo.lock": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
+      "fallback": "code",
+      "asset": "Icon-rust-rust-original.png"
+    },
+    "cargo.toml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
+      "fallback": "code",
+      "asset": "Icon-rust-rust-original.png"
+    },
+    "cmakelists.txt": {
+      "material": "terminal",
+      "color": "#90caf9"
+    },
+    "composer.json": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
+      "fallback": "code",
+      "asset": "Icon-php-php-original.png"
+    },
+    "composer.lock": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
+      "fallback": "code",
+      "asset": "Icon-php-php-original.png"
+    },
+    "dockerfile": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
+      "fallback": "deployed_code",
+      "asset": "Icon-docker-docker-original.png"
+    },
+    "gemfile": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ruby/ruby-original.svg",
+      "fallback": "code",
+      "asset": "Icon-ruby-ruby-original.png"
+    },
+    "gemfile.lock": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ruby/ruby-original.svg",
+      "fallback": "code",
+      "asset": "Icon-ruby-ruby-original.png"
+    },
+    "gnumakefile": {
+      "material": "terminal",
+      "color": "#90caf9"
+    },
+    "go.mod": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
+      "fallback": "code",
+      "asset": "Icon-go-go-original.png"
+    },
+    "go.sum": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
+      "fallback": "code",
+      "asset": "Icon-go-go-original.png"
+    },
+    "gradle.properties": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg",
+      "fallback": "construction",
+      "asset": "Icon-gradle-gradle-original.png"
+    },
+    "makefile": {
+      "material": "terminal",
+      "color": "#90caf9"
+    },
+    "package-lock.json": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+      "fallback": "data_object",
+      "asset": "Icon-nodejs-nodejs-original.png"
+    },
+    "package.json": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+      "fallback": "data_object",
+      "asset": "Icon-nodejs-nodejs-original.png"
+    },
+    "pipfile": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "pipfile.lock": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "pnpm-lock.yaml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+      "fallback": "data_object",
+      "asset": "Icon-nodejs-nodejs-original.png"
+    },
+    "pom.xml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/maven/maven-original.svg",
+      "fallback": "construction",
+      "asset": "Icon-maven-maven-original.png"
+    },
+    "pyproject.toml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "requirements.txt": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "fallback": "code",
+      "asset": "Icon-python-python-original.png"
+    },
+    "settings.gradle": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg",
+      "fallback": "construction",
+      "asset": "Icon-gradle-gradle-original.png"
+    },
+    "yarn.lock": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+      "fallback": "data_object",
+      "asset": "Icon-nodejs-nodejs-original.png"
+    },
+    "dockerfile.dev": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
+      "fallback": "deployed_code",
+      "asset": "Icon-docker-docker-original.png"
+    },
+    "docker-compose.prod.yml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
+      "fallback": "deployed_code",
+      "asset": "Icon-docker-docker-original.png"
+    },
+    "compose.prod.yaml": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
+      "fallback": "deployed_code",
+      "asset": "Icon-docker-docker-original.png"
+    },
+    ".env.production": {
+      "material": "tune",
+      "color": "#90a4ae"
+    },
+    "build.gradle.kts": {
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg",
+      "fallback": "construction",
+      "asset": "Icon-gradle-gradle-original.png"
+    }
+  },
+  "assets": [
+    {
+      "name": "Icon-96-microsoft-access-2019.png",
+      "url": "https://img.icons8.com/fluent/96/microsoft-access-2019.png",
+      "sha256": "cfad8b50cb0a79b126ae7d3b369195c515e1b07ef5b5a521d970bd9ea0b1555f"
+    },
+    {
+      "name": "Icon-96-microsoft-excel-2025.png",
+      "url": "https://img.icons8.com/fluent/96/microsoft-excel-2025.png",
+      "sha256": "23824ef0eb596766916a75f4899a6e92fa91ce16eb776d44bc6012d3f1ae1f14"
+    },
+    {
+      "name": "Icon-96-microsoft-onenote-2025.png",
+      "url": "https://img.icons8.com/fluent/96/microsoft-onenote-2025.png",
+      "sha256": "6ae39280e9d43acf5fa74ba7755eece639b92390a68858ef55bfd369d56c3c95"
+    },
+    {
+      "name": "Icon-96-microsoft-powerpoint-2019.png",
+      "url": "https://img.icons8.com/fluency/96/microsoft-powerpoint-2019.png",
+      "sha256": "90f5ce2bb174713ad451c1b05a1b571becbbc604cf92fc06951eb35d5f9dd427"
+    },
+    {
+      "name": "Icon-96-microsoft-word-2025.png",
+      "url": "https://img.icons8.com/fluent/96/microsoft-word-2025.png",
+      "sha256": "7aff1f1a1eea4a9766271adb5ab3819a0011f6a4d4ff596c3e3832965bf061c6"
+    },
+    {
+      "name": "Icon-bash-bash-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bash/bash-original.svg",
+      "sha256": "fbe612d641296eed2d8e9f8ceb3ae72e1a24b8f96a4659a1ae69cbd33271f082"
+    },
+    {
+      "name": "Icon-c-c-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg",
+      "sha256": "345effdbc9da1e2921cbec80d0fe4d60bb1bacc3841e069e65d8d9e33f87baf2"
+    },
+    {
+      "name": "Icon-cplusplus-cplusplus-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+      "sha256": "0e784762616e57be3d6a3652edcf043d372fa2be62f9a8c15fde4391fd97a85c"
+    },
+    {
+      "name": "Icon-csharp-csharp-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg",
+      "sha256": "ac8fdf5619537fdebc73271fa0de5d181d773a4fedc186e343269f4fba476f32"
+    },
+    {
+      "name": "Icon-css3-css3-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
+      "sha256": "e3a41a98ee916d0b2259dc24995f947756f93b482e3eaf0caa7301fb75427157"
+    },
+    {
+      "name": "Icon-dart-dart-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg",
+      "sha256": "4b9f72c5e9a5cbeeaec1dd300c6df82aff462885a156eb527a8f2f0267991e60"
+    },
+    {
+      "name": "Icon-device-camera.ico",
+      "url": "/__foldericons/device-icon?kind=camera",
+      "sha256": "f56e6635e1d6fa7361ee27c5bd4362d631b886116ce8f0653335b70271d52d98"
+    },
+    {
+      "name": "Icon-device-computer.ico",
+      "url": "/__foldericons/device-icon?kind=computer",
+      "sha256": "aa7c4a445c65ed8704b7c093010c906d9dd6573b99d7e5686671f53e566865ce"
+    },
+    {
+      "name": "Icon-device-device.ico",
+      "url": "/__foldericons/device-icon?kind=device",
+      "sha256": "f897625b3956dd8e1c0797dfea3808e5ac1431b6c36dc29287c2cfa6fa04aac6"
+    },
+    {
+      "name": "Icon-device-lock.ico",
+      "url": "/__foldericons/device-icon?kind=lock",
+      "sha256": "fc93a479c32a0a4fde22ac1ba5cd47dce1ffcac32ca14f2e3ade3560f241ee17"
+    },
+    {
+      "name": "Icon-device-phone.ico",
+      "url": "/__foldericons/device-icon?kind=phone",
+      "sha256": "512411a4060cd59c64e7af1dd1961adc382c2c56cda7a54e3e5a71e8f384e0f2"
+    },
+    {
+      "name": "Icon-device-printer.ico",
+      "url": "/__foldericons/device-icon?kind=printer",
+      "sha256": "4f88aae5676c4fc4d453afff6919a19fa3623694d4a6cdbe2c72aa146e8e5c59"
+    },
+    {
+      "name": "Icon-device-usb.ico",
+      "url": "/__foldericons/device-icon?kind=usb",
+      "sha256": "86541c714911e7bbb5362c384257cf380df53cade55d8639644a0c89f3609a29"
+    },
+    {
+      "name": "Icon-device-video.ico",
+      "url": "/__foldericons/device-icon?kind=video",
+      "sha256": "445d74ac11a5054bc480ffbd336528460c282265c279b7569d7ac4a9e70acd91"
+    },
+    {
+      "name": "Icon-docker-docker-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
+      "sha256": "5fd4f9cde48d099250fa68891eb7a2feee1df38e67893dfbb6012b673463d132"
+    },
+    {
+      "name": "Icon-git-git-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
+      "sha256": "a45f07240c13f3a36e194efda09ff024fa5f69fe89a780968cd4fbc12500f6ff"
+    },
+    {
+      "name": "Icon-go-go-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
+      "sha256": "e02814f7a2f86fb488074ceb2f917769c8ce0b40e6210767655e180cb4c918a9"
+    },
+    {
+      "name": "Icon-gradle-gradle-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg",
+      "sha256": "8709bf0b19b8f017013e1cc63caeca251aa490215b9fb1bfb51546ceca5bc335"
+    },
+    {
+      "name": "Icon-groovy-groovy-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/groovy/groovy-original.svg",
+      "sha256": "3b3a0a041281d77455f4a449e84f49dd5ac000ff84c715555a6219f3489a29ed"
+    },
+    {
+      "name": "Icon-html5-html5-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+      "sha256": "382ef0503636ef72774c9981b708c0e41a06da61216d04bc0652c010cf4cfc7f"
+    },
+    {
+      "name": "Icon-java-java-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg",
+      "sha256": "f913a354efab885c29b9d9bc8f03afb919e116b67e53f049ce25457bbf34ff33"
+    },
+    {
+      "name": "Icon-javascript-javascript-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
+      "sha256": "c8a7209cf5906bcb199440b60958a71e07610e5a97f60b71afc4778b83c3affc"
+    },
+    {
+      "name": "Icon-jupyter-jupyter-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg",
+      "sha256": "c69e6b62c5ba43254cb42c558d34c63c6ccaa3972d7b17ad0d744ddcc7ad1af6"
+    },
+    {
+      "name": "Icon-kotlin-kotlin-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg",
+      "sha256": "e3398dbd74755b8f03c8846ff44309f554aaab24d8e296fad177f4e810eefa19"
+    },
+    {
+      "name": "Icon-lua-lua-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/lua/lua-original.svg",
+      "sha256": "df03e08dd944b23335ae7a09461f1acc6628ba6405cf5a1b950e0bedc26ea16f"
+    },
+    {
+      "name": "Icon-maven-maven-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/maven/maven-original.svg",
+      "sha256": "11a0a0259c4bf45d7e36dc02fbe60ac8d629112bea7898216065455c76132743"
+    },
+    {
+      "name": "Icon-nodejs-nodejs-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
+      "sha256": "c1af0cf6d93d3a157027dd0bda211d8a1ef57d42838785c82d803629d12de363"
+    },
+    {
+      "name": "Icon-perl-perl-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/perl/perl-original.svg",
+      "sha256": "690ca3c67f7f9f04be57b4598b5ce5756036573fa62ef203e0e610a0689f0dc4"
+    },
+    {
+      "name": "Icon-php-php-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
+      "sha256": "2f7919767425cadd96d3458d2100369c994df76bc2aaf3dfa4495e150faaf1d2"
+    },
+    {
+      "name": "Icon-powershell-powershell-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/powershell/powershell-original.svg",
+      "sha256": "0517800a6d4966c3fed1ae4ec901db2977a0c89515672ba4725361ee3fc29150"
+    },
+    {
+      "name": "Icon-python-python-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
+      "sha256": "6a28410d89f68dd9d47729757a7007e6204a4a6abf6ccc3315a6fb43c0fc128e"
+    },
+    {
+      "name": "Icon-r-r-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/r/r-original.svg",
+      "sha256": "525c748ca826556a5b94197212c6e9325e21b305541dfbdbf5140f58f7005966"
+    },
+    {
+      "name": "Icon-react-react-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+      "sha256": "804aaceea0c20eb845f34c2f33fa36aa050611260685dbe980a8704cc9933fed"
+    },
+    {
+      "name": "Icon-ruby-ruby-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ruby/ruby-original.svg",
+      "sha256": "08c8cffa5ed55c40fde66f1ec52581cef213102bd8b22c5037605ce17382f6f1"
+    },
+    {
+      "name": "Icon-rust-rust-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
+      "sha256": "7afe595c4550317f9d37e6921616e2a788959e73cdaa28bca267782467bdb0fe"
+    },
+    {
+      "name": "Icon-sass-sass-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sass/sass-original.svg",
+      "sha256": "d16ca223caa7c8ce6e93222f3a02fb78df378aed7f14d6f8f468e8db2896e553"
+    },
+    {
+      "name": "Icon-scala-scala-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scala/scala-original.svg",
+      "sha256": "d45c6b6c6b1670a262478868dc53b7a758c67eeb21e115c489f7c9b022493a56"
+    },
+    {
+      "name": "Icon-svelte-svelte-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/svelte/svelte-original.svg",
+      "sha256": "4a0d7df6b90bc096c5232ab57338759f1df7ef36902fc7a81b021f660f7a3a9a"
+    },
+    {
+      "name": "Icon-swift-swift-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swift/swift-original.svg",
+      "sha256": "67bcd509e1e1deaf3027f2aceef979c48e7a413e839cc7944cf90c417c430bda"
+    },
+    {
+      "name": "Icon-typescript-typescript-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
+      "sha256": "8fea478b0cf34e60926dd836ee68b1c28532fd9daa61eb70d5449b79b5db51ae"
+    },
+    {
+      "name": "Icon-vuejs-vuejs-original.png",
+      "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg",
+      "sha256": "26104c6fc7aec420aeeafa1a19147b53e2accc3849bd457e9a833f10319729a0"
+    }
+  ],
+  "credits": "Office artwork: Icons8. Language logos: Devicon (MIT). Device artwork: FilePoint Web. Symbols: Material Symbols (Apache-2.0)."
+}

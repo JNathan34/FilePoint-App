@@ -86,7 +86,7 @@ internal partial class BrowserWindow : Window
         var tab = new TabItem { Tag = new TabState(location) };
         var header = new StackPanel { Orientation = Orientation.Horizontal };
         header.Children.Add(new TextBlock { Text = location.Name, MaxWidth = 145, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
-        var close = new Button { Content = "\uE711", Width = 20, Height = 20, Margin = new Thickness(15, 0, 0, 0), Style = (Style)FindResource("IconButton"), ToolTip = "Close tab", FontSize = 9 };
+        var close = new Button { Content = new IconImage { Symbol = "close", Width = 12, Height = 12 }, Width = 20, Height = 20, Margin = new Thickness(15, 0, 0, 0), Style = (Style)FindResource("IconButton"), ToolTip = "Close tab", FontSize = 9 };
         close.Click += (_, args) => { args.Handled = true; if (Tabs.Items.Count > 1) Tabs.Items.Remove(tab); };
         header.Children.Add(close);
         tab.Header = header;
@@ -523,10 +523,10 @@ internal partial class BrowserWindow : Window
         if (connecting || operation is not null) return;
         if (!storage.Connected) { ShowConnectionDialog(); return; }
         var menu = new ContextMenu();
-        var change = new MenuItem { Header = "Connect another server" };
+        var change = new MenuItem { Header = "Connect another server", Icon = new IconImage { Symbol = "cloud" } };
         change.Click += (_, _) => ShowConnectionDialog();
         menu.Items.Add(change);
-        var disconnect = new MenuItem { Header = "Disconnect and forget sign-in" };
+        var disconnect = new MenuItem { Header = "Disconnect and forget sign-in", Icon = new IconImage { Symbol = "logout" } };
         disconnect.Click += async (_, _) =>
         {
             if (operation is not null) return;

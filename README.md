@@ -10,6 +10,8 @@ Local files work immediately, including local drives, USB storage and UNC networ
 
 The desktop follows FilePoint Web's Explorer layout: a 60px address/search row, a 50px command row, an expandable Navigation tree, blue folders and a full-width details table. It bundles the same mountain wallpaper and Material Symbols artwork, with the web app's glass colours. Home displays drive capacities, local folders, network locations and your server sources. Tabs appear when more than one is open.
 
+Icons are bundled for offline use: Office paper-and-app badges, language logos, file-type symbols, original device artwork and Material location icons. The toolbar and menus use one Material vector icon set. The file mapping covers 152 extensions plus special names such as `Dockerfile`, `package.json` and `.env`. All 188 sample filenames from the supplied icon test archive are checked against the web mapping. Server-provided folder icons still take precedence. Icon credits are available in the More menu: Office badges from [Icons8](https://icons8.com), development logos from [Devicon](https://devicon.dev) (MIT), device artwork from FilePoint Web and symbols from Google Material Symbols (Apache-2.0).
+
 Click a breadcrumb to open a parent folder, click the address bar's empty area (or press Ctrl+L) to enter a path, and use the breadcrumb overflow menu for hidden ancestors. The View menu contains compact rows, hidden items and the preview pane. The More menu contains server sign-in, navigation pins, transparency and background choices. These appearance settings stay local to FilePoint Desktop. Hidden items includes Windows hidden/system attributes and dot-prefixed names.
 
 - Open folders in tabs, navigate Back/Forward/Up, sort columns and search names in the current folder.
@@ -41,6 +43,8 @@ dotnet run --project tests -c Release
 pwsh -File installer/Build.ps1 -Architecture x64
 pwsh -File installer/Build.ps1 -Architecture arm64
 ```
+
+The prepared icon assets are checked in; normal builds require no icon downloads or Node runtime. To regenerate the artwork from the captured web mapping, run `npm ci --ignore-scripts` followed by `npm run icons` in `tools`. SVG logos are rasterized during this optional preparation step, and the asset manifest records their sources and SHA-256 hashes.
 
 The tests exercise temporary local files, overwrite and recursion protection, cancelled transfers, a simulated authenticated server, and the actual WPF window with 10,000 files, text preview, search, filesystem updates and 720/1180/1440px geometry. They never use saved credentials from another FilePoint app. An authenticated connection to a real server still needs separate live verification.
 

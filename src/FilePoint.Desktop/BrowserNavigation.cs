@@ -29,7 +29,7 @@ internal partial class BrowserWindow
         internal BrowserLocation? Location { get; } = location;
         internal bool ChildrenLoaded { get; set; }
         internal bool Loading { get; set; }
-        internal Image Icon { get; } = new() { Width = 21, Height = 21, Margin = new Thickness(0, 0, 5, 0), Source = BrowserIcons.Symbol(symbol) };
+        internal Image Icon { get; } = new() { Width = 21, Height = 21, Margin = new Thickness(0, 0, 5, 0), Source = BrowserIcons.Place(symbol) };
         internal void SetHeader()
         {
             var panel = new DockPanel();
@@ -72,7 +72,7 @@ internal partial class BrowserWindow
             AddLocal("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "article");
             AddLocal("Downloads", Path.Combine(Home, "Downloads"), "download");
             AddLocal("Gallery", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "image");
-            foreach (var drive in DriveInfo.GetDrives()) AddLocal("Drive " + drive.Name.TrimEnd('\\'), drive.Name, "hard_drive");
+            foreach (var drive in DriveInfo.GetDrives()) AddLocal("Drive " + drive.Name.TrimEnd('\\'), drive.Name, BrowserIcons.DriveSymbol(drive.DriveType));
             foreach (string path in appearance.PinnedFolders.Take(32))
             {
                 try { AddLocal(new BrowserLocation(path).Name, Path.GetFullPath(path), "folder"); }
@@ -336,7 +336,7 @@ internal partial class BrowserWindow
         foreach (var drive in seedDrives)
         {
             bool network = drive.DriveType == DriveType.Network;
-            var card = HomeCard(new("Drive " + drive.Name.TrimEnd('\\'), new(drive.Name), network ? "dns" : "hard_drive", network ? "Network drive" : "Loading capacity…"));
+            var card = HomeCard(new("Drive " + drive.Name.TrimEnd('\\'), new(drive.Name), BrowserIcons.DriveSymbol(drive.DriveType), network ? "Network drive" : "Loading capacity…"));
             slots.Add(drive.Name, card);
             (network ? HomeNetworks : HomeDrives).Children.Add(card);
         }
@@ -377,7 +377,7 @@ internal partial class BrowserWindow
                     else detail = drive.DriveType == DriveType.Network ? "Network drive" : "Removable storage";
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { detail = "Unavailable · open to retry"; }
-                list.Add(new(name, new(drive.Name), network ? "dns" : "hard_drive", detail, used, network));
+                list.Add(new(name, new(drive.Name), BrowserIcons.DriveSymbol(drive.DriveType), detail, used, network));
             }
             return list;
         }, cancellation);
@@ -394,7 +394,7 @@ internal partial class BrowserWindow
     private Button HomeCard(HomeTile tile)
     {
         var panel = new DockPanel();
-        panel.Children.Add(new Image { Source = BrowserIcons.Symbol(tile.Symbol), Width = 36, Height = 36, Margin = new Thickness(0, 0, 13, 0), VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(new Image { Source = BrowserIcons.Place(tile.Symbol), Width = 36, Height = 36, Margin = new Thickness(0, 0, 13, 0), VerticalAlignment = VerticalAlignment.Center });
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = tile.Name, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis });
         if (tile.Used is { } used)
@@ -418,9 +418,18 @@ internal partial class BrowserWindow
     }
 
     private static ContextMenu Menu(FrameworkElement target) => new() { PlacementTarget = target, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+    private static string MenuSymbol(string label) => label switch
+    {
+        "New tab" => "tab", "New folder" => "create_new_folder", "Upload files…" => "upload",
+        "Name" => "sort_by_alpha", "Last modified" => "schedule", "Type" => "category", "Size" => "straighten",
+        "Ascending" => "arrow_upward", "Descending" => "arrow_downward", "Compact rows" => "density_small",
+        "Preview pane" => "side_navigation", "Hidden items" => "visibility", "Add folder to Navigation…" => "push_pin",
+        "Transparency effects" => "blur_on", "Mountain background" => "landscape", "Choose background…" => "wallpaper",
+        "Connect server…" => "cloud", "Icon credits" => "info", _ => "settings"
+    };
     private static MenuItem AddMenu(ItemsControl menu, string label, Action action)
     {
-        var item = new MenuItem { Header = label }; item.Click += (_, _) => action(); menu.Items.Add(item); return item;
+        var item = new MenuItem { Header = label, Icon = new IconImage { Symbol = MenuSymbol(label) } }; item.Click += (_, _) => action(); menu.Items.Add(item); return item;
     }
     private void NewMenu(object sender, RoutedEventArgs args)
     {
@@ -459,6 +468,8 @@ internal partial class BrowserWindow
         AddMenu(menu, "Transparency effects", () => { appearance.Transparency = !appearance.Transparency; SaveAppearance(); ApplyAppearance(); }).IsChecked = appearance.Transparency;
         AddMenu(menu, "Mountain background", () => { appearance.Wallpaper = !appearance.Wallpaper; appearance.CustomWallpaper = null; SaveAppearance(); ApplyAppearance(); }).IsChecked = appearance.Wallpaper && appearance.CustomWallpaper is null;
         AddMenu(menu, "Choose background…", ChooseWallpaper);
+        menu.Items.Add(new Separator());
+        AddMenu(menu, "Icon credits", () => MessageBox.Show(this, "Office badges: Icons8 (icons8.com)\nLanguage logos: Devicon (devicon.dev, MIT)\nDevice artwork: FilePoint Web\nSymbols: Google Material Symbols (Apache-2.0)\n\nArtwork is bundled locally and never fetched while browsing.", "Icon credits", MessageBoxButton.OK, MessageBoxImage.Information));
         ConnectionButton.ContextMenu = menu; menu.IsOpen = true;
     }
 
