@@ -42,27 +42,37 @@
             </ControlTemplate></Setter.Value></Setter>
         </Style>
         <Style TargetType="TreeViewItem">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" /><Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="IsTabStop" Value="True" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
             <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter.Value></Setter>
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TreeViewItem">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="32" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <ToggleButton x:Name="Expander" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False" Background="Transparent" BorderThickness="0">
-                        <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-                            <Border Background="Transparent"><Path x:Name="Chevron" Data="M5,3 L10,8 5,13" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7" Width="15" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" /></Border>
-                            <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Chevron" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90" /></Setter.Value></Setter></Trigger></ControlTemplate.Triggers>
-                        </ControlTemplate></ToggleButton.Template>
-                    </ToggleButton>
-                    <Border x:Name="Selection" Grid.Column="1" CornerRadius="5" Margin="0,1,5,1" Padding="3,0" Background="Transparent" ClipToBounds="True"><ContentPresenter ContentSource="Header" VerticalAlignment="Center" /></Border>
-                    <ItemsPresenter x:Name="Children" Grid.Row="1" Grid.ColumnSpan="2" Margin="19,0,0,0" Visibility="Collapsed" />
+                    <Border x:Name="Row" Grid.Row="0" CornerRadius="5" Margin="0,1,5,1"
+                            Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <ToggleButton x:Name="Expander" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Focusable="False" Background="Transparent" BorderThickness="0">
+                                <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="Transparent"><Path x:Name="Chevron" Data="M5,3 L10,8 5,13" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7" Width="15" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" /></Border>
+                                    <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Chevron" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90" /></Setter.Value></Setter></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" Margin="3,0,5,0" />
+                        </Grid>
+                    </Border>
+                    <ItemsPresenter x:Name="Children" Grid.Row="1" Margin="18,0,0,0" Visibility="Collapsed" />
                 </Grid>
                 <ControlTemplate.Triggers>
                     <Trigger Property="HasItems" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Hidden" /></Trigger>
                     <Trigger Property="IsExpanded" Value="True"><Setter TargetName="Children" Property="Visibility" Value="Visible" /></Trigger>
-                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="Background" Value="#2196F3" /></Trigger>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Selection" Property="BorderBrush" Value="#60FFFFFF" /><Setter TargetName="Selection" Property="BorderThickness" Value="0,0,0,1" /></Trigger>
+                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource HoverBrush}" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource SelectedBrush}" /></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource FocusBrush}" /></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.5" /></Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate></Setter.Value></Setter>
         </Style>

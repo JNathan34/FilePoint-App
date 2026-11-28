@@ -21,6 +21,7 @@ internal partial class BrowserWindow
     private CancellationTokenSource? artworkLoading;
     private readonly List<NavigationNode> navigationRoots = [];
     private readonly DesktopAppearance appearance;
+    private int navigationGeneration;
     private bool compactRows;
     private bool addressEditing;
 
@@ -56,14 +57,15 @@ internal partial class BrowserWindow
 
     private void BuildNavigationTree()
     {
+        int generation = ++navigationGeneration;
         updatingSidebar = true;
         try
         {
             navigationRoots.Clear(); Sidebar.Items.Clear();
             if (storage.Connected)
-                foreach (var scope in storage.Account!.Scopes)
+                foreach (var scope in storage.Account!.Scopes.Where(scope => !scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)))
                 {
-                    var node = MakeNode(scope.Name, new(null, scope.Name), scope.Name == "Home" ? "home" : "folder");
+                    var node = MakeNode(scope.Name, new(null, scope.Name), "folder");
                     navigationRoots.Add(node); Sidebar.Items.Add(node);
                 }
             var computer = new NavigationNode("This PC", BrowserLocation.DesktopHome, "computer") { ChildrenLoaded = true, IsExpanded = true };
@@ -92,6 +94,40 @@ internal partial class BrowserWindow
             }
         }
         finally { updatingSidebar = false; }
+        if (storage.Connected && storage.Account!.Scopes.FirstOrDefault(scope => scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)) is { } home)
+            _ = LoadHomeNavigation(new(null, home.Name), generation);
+    }
+
+    private async Task LoadHomeNavigation(BrowserLocation home, int generation)
+    {
+        try
+        {
+            var folders = await Task.Run(() => storage.Enumerate(home, HiddenFiles, navigationCancellation.Token)
+                .Where(entry => entry.IsDirectory).ToArray(), navigationCancellation.Token);
+            if (closed || generation != navigationGeneration || !storage.Connected) return;
+            bool previous = updatingSidebar; updatingSidebar = true;
+            try
+            {
+                int index = 0;
+                foreach (var folder in folders)
+                {
+                    if (Sidebar.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item).Equals(folder.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                    var node = MakeNode(folder.Name, BrowserLocation.Parse(folder.Path));
+                    navigationRoots.Add(node); Sidebar.Items.Insert(index++, node);
+                }
+            }
+            finally { updatingSidebar = previous; }
+            var icons = await Task.Run(() => storage.FolderArtwork(home, navigationCancellation.Token), navigationCancellation.Token);
+            if (closed || generation != navigationGeneration) return;
+            foreach (var node in navigationRoots)
+                if (node.Location?.Parent == home && icons.TryGetValue(node.Location.Name, out var icon)) node.Icon.Source = icon;
+            if (Tabs.SelectedItem is not null) SyncNavigation(Location);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            if (!closed && generation == navigationGeneration) SetStatus("Couldn't load server folders. Reconnect to try again.", true);
+        }
     }
 
     private async Task ExpandNode(NavigationNode node)

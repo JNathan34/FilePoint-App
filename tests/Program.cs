@@ -177,6 +177,7 @@ internal static class Program
             try
             {
                 await ServerSignInTests.WorkerArtwork();
+                await SidebarTests.Run();
                 var clock = Stopwatch.StartNew();
                 await window.Navigate(new(folder));
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
