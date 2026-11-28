@@ -75,7 +75,13 @@ internal static class HomeLayoutTests
                 if (snapshot is not null)
                 {
                     editor.UpdateLayout(); var image = new RenderTargetBitmap((int)editor.ActualWidth, (int)editor.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                    image.Render(editor); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(image)); using var stream = File.Create(snapshot); encoder.Save(stream);
+                    image.Render(editor); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(image)); using (var stream = File.Create(snapshot)) encoder.Save(stream);
+                    editor.Width = editor.MinWidth; editor.Height = editor.MinHeight;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); editor.UpdateLayout();
+                    Require(cards.ActualHeight > 70 && sections.ActualHeight > 70, "Editor keeps both lists usable at its minimum size");
+                    var compact = new RenderTargetBitmap((int)editor.ActualWidth, (int)editor.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                    compact.Render(editor); var compactEncoder = new PngBitmapEncoder(); compactEncoder.Frames.Add(BitmapFrame.Create(compact));
+                    using var compactStream = File.Create(Path.Combine(Path.GetDirectoryName(snapshot)!, Path.GetFileNameWithoutExtension(snapshot) + "-compact.png")); compactEncoder.Save(compactStream);
                 }
                 Descendants(editor).OfType<Button>().Single(button => button.Content?.ToString() == "Save changes").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             }
