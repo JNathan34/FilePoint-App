@@ -29,6 +29,16 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
+            if (args.Length == 2 && args[0] == "--apply-update")
+            {
+                using var current = Process.GetCurrentProcess();
+                string executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "FilePoint Desktop", "FilePoint.Desktop.exe");
+                using var helper = Process.Start(UpdateInstall.CreateStartInfo(Path.GetFullPath(args[1]), executable, current));
+                Console.WriteLine($"Started the real MSI update helper: {helper?.Id}");
+                return 0;
+            }
+            if (args.Contains("--updates-live")) { UpdateTests.Live().GetAwaiter().GetResult(); return 0; }
+            UpdateTests.Run().GetAwaiter().GetResult();
             Backend().GetAwaiter().GetResult();
             Ui(args);
             Console.WriteLine($"Passed {assertions} checks.");
@@ -280,14 +290,35 @@ internal static class Program
                     void Render(string fileName)
                     {
                         var content = (FrameworkElement)window.Content;
-                        var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                        bitmap.Render(content); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                        var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                        bitmap.Render(window); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
                         using var output = File.Create(fileName); encoder.Save(output);
                     }
                     static async Task WaitFor(Func<bool> condition)
                     {
                         for (int attempt = 0; attempt < 40 && !condition(); attempt++) await Task.Delay(50);
                         if (!condition()) throw new InvalidOperationException("The expected UI navigation did not finish.");
+                    }
+                }
+                Check(((Button)window.FindName("SettingsButton")).IsVisible, "Visible Settings gear beside Search");
+                var settingsPreferences = new UpdatePreferences(Path.Combine(root, "update-ui.json"));
+                using (var settings = new SettingsScope(new UpdateWindow(window,
+                    new GitHubUpdate(new Version(9, 0, 0), "test.msi", 1, new string('0', 64)),
+                    _ => { }, settingsPreferences, settingsPreferences.Configure)))
+                {
+                    settings.Window.Show(); settings.Window.UpdateLayout();
+                    var toggle = Descendants(settings.Window).OfType<CheckBox>().Single();
+                    Check(toggle.IsChecked == true, "Update setting defaults to automatic checks");
+                    toggle.IsChecked = false; toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Check(!new UpdatePreferences(Path.Combine(root, "update-ui.json")).AutomaticChecks, "Settings checkbox persists");
+                    Check(Descendants(settings.Window).OfType<Button>().Any(button => button.Content?.ToString() == "Update and restart"), "One-click update action");
+                    int updateSnapshot = Array.IndexOf(args, "--render-updates");
+                    if (updateSnapshot >= 0)
+                    {
+                        var content = (FrameworkElement)settings.Window.Content;
+                        var bitmap = new RenderTargetBitmap((int)settings.Window.ActualWidth, (int)settings.Window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                        bitmap.Render(settings.Window); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                        using var output = File.Create(args[updateSnapshot + 1]); encoder.Save(output);
                     }
                 }
                 Console.WriteLine("Passed native UI, responsive geometry, virtualized rows, previews, navigation and filesystem watcher.");
@@ -297,6 +328,12 @@ internal static class Program
         };
         app.Run(window);
         if (failure is not null) throw failure;
+    }
+
+    private sealed class SettingsScope(UpdateWindow window) : IDisposable
+    {
+        internal UpdateWindow Window => window;
+        public void Dispose() => window.Close();
     }
 
     private static void Check(bool value, string description) { if (!value) throw new InvalidOperationException(description); Interlocked.Increment(ref assertions); }

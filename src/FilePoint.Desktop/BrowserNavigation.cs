@@ -461,6 +461,7 @@ internal partial class BrowserWindow
     private void MoreMenu(object sender, RoutedEventArgs args)
     {
         var menu = Menu((FrameworkElement)sender);
+        AddMenu(menu, "Settings and updates…", () => Dispatcher.BeginInvoke(new Action(ShowSettings)));
         AddMenu(menu, "New tab", () => NewTab(sender, args));
         AddMenu(menu, storage.Connected ? "Manage server · " + storage.Account!.Username : "Connect server…", () => ConnectServer(sender, args));
         AddMenu(menu, "Add folder to Navigation…", () => PinNavigationFolder(sender, args));

@@ -54,7 +54,7 @@ internal partial class BrowserWindow : Window
         BuildSidebar();
         SizeChanged += (_, _) => UpdateExplorerLayout();
         FilesGrid.SizeChanged += (_, _) => UpdateFileColumns();
-        Loaded += async (_, _) => { ApplyAppearance(); AddTab(BrowserLocation.DesktopHome); if (restoreSession) await RestoreConnection(); };
+        Loaded += async (_, _) => { if (restoreSession) StartUpdates(); ApplyAppearance(); AddTab(BrowserLocation.DesktopHome); if (restoreSession) await RestoreConnection(); };
         refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if (operation is null && !closed) await LoadFolder(); };
         Closing += (_, args) =>
         {
@@ -64,7 +64,7 @@ internal partial class BrowserWindow : Window
                 StatusText.Text = "Cancel or finish the transfer before closing FilePoint Desktop.";
                 return;
             }
-            closed = true;
+            closed = true; updateTimer.Stop();
             navigationCancellation.Cancel(); artworkLoading?.Cancel();
             loading?.Cancel(); preview?.Cancel();
             watcher?.Dispose(); refreshTimer.Stop();

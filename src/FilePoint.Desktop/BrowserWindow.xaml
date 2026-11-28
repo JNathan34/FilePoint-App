@@ -87,7 +87,7 @@
             </DockPanel>
             <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition x:Name="SearchColumn" Width="290" /></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition x:Name="SearchColumn" Width="290" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,12,0">
                         <Button x:Name="BackButton"  Style="{StaticResource IconButton}" Width="38" Height="38" Click="GoBack" ToolTip="Back (Alt+Left)" AutomationProperties.Name="Back" ><local:IconImage Symbol="arrow_back" /></Button>
                         <Button x:Name="ForwardButton"  Style="{StaticResource IconButton}" Width="38" Height="38" Margin="5,0" Click="GoForward" ToolTip="Forward (Alt+Right)" AutomationProperties.Name="Forward" ><local:IconImage Symbol="arrow_forward" /></Button>
@@ -100,6 +100,10 @@
                             <TextBox x:Name="AddressBox" Visibility="Collapsed" BorderThickness="0" Background="Transparent" MinHeight="38" FontSize="14" Padding="10,0" KeyDown="AddressKeyDown" LostKeyboardFocus="AddressLostFocus" AutomationProperties.Name="Folder address" />
                         </Grid>
                     </Border>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Button x:Name="UpdateButton" Content="Update" Visibility="Collapsed" Click="OpenSettings" Margin="0,0,8,0" />
+                        <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Width="38" Height="38" Click="OpenSettings" ToolTip="Settings and updates" AutomationProperties.Name="Settings and updates"><local:IconImage Symbol="settings" /></Button>
+                    </StackPanel>
                     <Grid Grid.Column="2" Margin="0,9,12,9">
                         <TextBox x:Name="SearchBox" MinHeight="40" FontSize="14" Padding="34,0,30,0" TextChanged="SearchChanged" AutomationProperties.Name="Search this folder" />
                         <local:IconImage Symbol="search" Width="18" Height="18" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />

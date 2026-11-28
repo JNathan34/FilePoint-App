@@ -17,6 +17,14 @@
 
 ![FilePoint Desktop browsing a sample workspace](docs/images/filepoint-desktop.png)
 
+## Choose the right FilePoint app
+
+| Product | Purpose |
+| --- | --- |
+| **[FilePoint Desktop](https://github.com/JNathan34/FilePoint-App)** | Full app for local files and FilePoint server files. |
+| **[FilePoint Lite](https://github.com/JNathan34/FilePoint-Windows)** | Small tray app that adds server folders to Windows File Explorer. |
+| **[FilePoint Server](https://github.com/JNathan34/FilePoint-Server)** | Hosts your files and the browser interface. |
+
 ## Made for your files
 
 | | |
@@ -34,8 +42,8 @@ Choose your processor below. **x64** is the usual choice for Intel and AMD PCs; 
 
 | Windows | Installer | Portable |
 | --- | --- | --- |
-| **x64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-x64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-x64.zip) |
-| **ARM64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-arm64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-arm64.zip) |
+| **x64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.2-x64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.2-x64.zip) |
+| **ARM64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.2-arm64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.2-arm64.zip) |
 
 Run the MSI and open **FilePoint Desktop** from Start. For the portable version, extract the entire ZIP and run `FilePoint.Desktop.exe`; keep its `Assets` folder alongside it. No separate .NET installation is needed. SHA-256 checksums are included with the [release](https://github.com/JNathan34/FilePoint-App/releases/latest).
 
@@ -63,7 +71,7 @@ Server sign-in, listings, previews and file transfers need a connection to your 
 - **Server writes need the native-files API.** Reads use the existing FileBrowser API. Your server still enforces permissions.
 - **Recovery uses the relevant Recycle Bin.** Use Windows Recycle Bin for local files and FilePoint Web for server files.
 
-This version does not include automatic updates or background synchronization. See the [full guide](docs/USER-GUIDE.md) for transfer behaviour, appearance settings and current limits.
+Open the **Settings gear beside Search > Update and restart** to update the installed app. Automatic checks run at startup and every six hours and can be disabled in Settings. Portable copies use the ZIP download linked from Settings. Background synchronization is not included. See the [full guide](docs/USER-GUIDE.md) for transfer behaviour, appearance settings and current limits.
 
 ## Keyboard shortcuts
 

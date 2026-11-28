@@ -48,4 +48,11 @@ The prepared icon assets are checked in; normal builds require no icon downloads
 
 The tests exercise temporary local files, overwrite and recursion protection, cancelled transfers, a simulated authenticated server, and the actual WPF window with 10,000 files, text preview, search, filesystem updates and 720/1180/1440px geometry. They never use saved credentials from another FilePoint app. An authenticated connection to a real server still needs separate live verification.
 
-The file list uses directory enumeration metadata, batched background loading and recycled row visuals. Navigation folders load when expanded; ordinary refreshes retain existing branches. Server folder artwork uses the same authenticated manifest as the web app and falls back to blue folders when unavailable. Preview decoding and transfers run away from the UI thread. This version does not include automatic updates, background synchronization, content indexing, cloud placeholders, or automatic upload of files edited in other apps. Web account appearance settings are not automatically synchronized.
+The file list uses directory enumeration metadata, batched background loading and recycled row visuals. Navigation folders load when expanded; ordinary refreshes retain existing branches. Server folder artwork uses the same authenticated manifest as the web app and falls back to blue folders when unavailable. Preview decoding and transfers run away from the UI thread. This version does not include background synchronization, content indexing, cloud placeholders, or automatic upload of files edited in other apps. Web account appearance settings are not automatically synchronized.
+
+
+## Settings and updates
+
+Click the **gear beside Search**, or **More > Settings and updates**. The window shows the installed FilePoint Desktop version, last successful check and automatic-check preference. Choose **Update and restart** when an update is available. FilePoint Desktop verifies the matching MSI before installing, then reopens automatically. Finish or cancel transfers first. Portable copies use the ZIP linked through Release notes.
+
+**FilePoint Desktop** is the full file manager. **FilePoint Lite** adds server folders to Windows File Explorer. **FilePoint Server** hosts the files and web interface.
