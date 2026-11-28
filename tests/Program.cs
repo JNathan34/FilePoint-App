@@ -221,6 +221,12 @@ internal static class Program
                     await window.Navigate(BrowserLocation.DesktopHome);
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
                     Check(((ScrollViewer)window.FindName("Dashboard")).Visibility == Visibility.Visible, "Home shows the dashboard rather than a file table");
+                    var homeButton = (Button)window.FindName("HomeButton");
+                    homeButton.Focus(); window.UpdateLayout();
+                    Check(((SolidColorBrush)homeButton.Background).Color.A == 0, "Home has no permanent highlight when the dashboard is active");
+                    var frame = (Border)homeButton.Template.FindName("Frame", homeButton);
+                    Check(((SolidColorBrush)frame.BorderBrush).Color.A == 0 && homeButton.FocusVisualStyle is not null,
+                        "Button focus leaves the mouse border neutral while preserving keyboard focus visuals");
                     Check(((WrapPanel)window.FindName("HomeDrives")).Children.Count > 0, "Home has real drive cards");
                     Check(((WrapPanel)window.FindName("HomeFolders")).Children.Count >= 4, "Home includes local folder cards");
                     Check(((Image)window.FindName("WallpaperImage")).Source is not null, "Web wallpaper loads from the bundled asset");

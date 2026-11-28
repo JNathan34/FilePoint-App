@@ -144,7 +144,6 @@ internal partial class BrowserWindow : Window
         RenderBreadcrumbs();
         Dashboard.Visibility = location.IsDashboard ? Visibility.Visible : Visibility.Collapsed;
         FilesGrid.Visibility = location.IsDashboard ? Visibility.Collapsed : Visibility.Visible;
-        HomeButton.Background = location.IsDashboard ? (Brush)FindResource("SelectedBrush") : Brushes.Transparent;
         BackButton.IsEnabled = Current.Index > 0;
         ForwardButton.IsEnabled = Current.Index < Current.History.Count - 1;
         Title = location.Name + " — FilePoint Desktop";
