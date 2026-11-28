@@ -1,51 +1,104 @@
-# FilePoint Desktop
+<p align="center">
+  <img src="src/FilePoint.Desktop/Assets/FilePoint.png" alt="FilePoint" width="96" height="96">
+</p>
+<h1 align="center">FilePoint Desktop</h1>
+<p align="center"><strong>Your PC and your FilePoint server. One familiar Windows app.</strong></p>
+<p align="center">A native file browser with the glass styling and icons of FilePoint Web.<br>Browse local files offline, then connect directly to your server when you need it.</p>
+<p align="center">
+  <a href="https://github.com/JNathan34/FilePoint-App/releases/latest"><strong>Download for Windows</strong></a> ·
+  <a href="docs/USER-GUIDE.md">User guide</a> ·
+  <a href="https://github.com/JNathan34/FilePoint-App/issues">Report an issue</a>
+</p>
+<p align="center">
+  <a href="https://github.com/JNathan34/FilePoint-App/actions/workflows/windows.yml"><img src="https://github.com/JNathan34/FilePoint-App/actions/workflows/windows.yml/badge.svg" alt="Windows build"></a>
+  <img src="https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-2196f3" alt="Windows x64 and ARM64">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+</p>
 
-A separate native Windows file browser for files on your PC and your FilePoint server. Built with WPF and .NET 10. It connects directly to the FilePoint API and does not require a mounted drive, Dokan, the existing Windows client, or a browser runtime.
+![FilePoint Desktop browsing a sample workspace](docs/images/filepoint-desktop.png)
 
-## Use
+## Made for your files
 
-Install the matching MSI, then open **FilePoint Desktop** from Start. Alternatively, extract the portable ZIP and run `FilePoint.Desktop.exe`, keeping the `Assets` directory beside it. The packages include the .NET runtime.
+| | |
+| --- | --- |
+| **Local and server storage** | Browse PC drives, USB storage and network paths, or sign in to your FilePoint server. |
+| **The FilePoint look** | Glass panels, mountain wallpaper, blue accents and the same file icons as the web app. |
+| **A focused workspace** | Tabs, expandable navigation, breadcrumbs, sorting, folder search and image/text previews. |
+| **Everyday file tools** | Copy, paste, drag and drop, create folders, rename and send items to the Recycle Bin. |
+| **Assets stay local** | Icons, fonts, wallpaper and the .NET runtime ship with the app. Custom server icons are cached across restarts. |
+| **Native Windows** | Built with WPF. No browser runtime, mounted drive or additional FilePoint client required. |
 
-Local files work immediately, including local drives, USB storage and UNC network paths. Select **Connect server** to sign in with your FilePoint account and optional authenticator code. The server controls which storage sources and operations you can access. “Keep me signed in” stores only your session token, encrypted for your Windows account, in a separate FilePoint Desktop data directory. Use the account button to disconnect and forget it.
+## Download and install
 
-The desktop follows FilePoint Web's Explorer layout: a 60px address/search row, a 50px command row, an expandable Navigation tree, blue folders and a full-width details table. It bundles the same mountain wallpaper and Material Symbols artwork, with the web app's glass colours. Home displays drive capacities, local folders, network locations and your server sources. Tabs appear when more than one is open.
+Choose your processor below. **x64** is the usual choice for Intel and AMD PCs; **ARM64** is for Windows on ARM.
 
-Icons are bundled for offline use: Office paper-and-app badges, language logos, file-type symbols, original device artwork and Material location icons. The toolbar and menus use one Material vector icon set. The file mapping covers 152 extensions plus special names such as `Dockerfile`, `package.json` and `.env`. All 188 sample filenames from the supplied icon test archive are checked against the web mapping. Server-provided folder icons still take precedence. Custom folder artwork is cached locally for 24 hours across app restarts, separately for each server/account scope, with a 32 MB / 256 icon limit. Updated icon URLs are fetched immediately. The interface, wallpaper, fonts and standard artwork require no web downloads; only server data and custom artwork use the authenticated server connection. Icon credits are available in the More menu: Office badges from [Icons8](https://icons8.com), development logos from [Devicon](https://devicon.dev) (MIT), device artwork from FilePoint Web and symbols from Google Material Symbols (Apache-2.0).
+| Windows | Installer | Portable |
+| --- | --- | --- |
+| **x64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-x64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-x64.zip) |
+| **ARM64** | [Download MSI](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-arm64.msi) | [Download ZIP](https://github.com/JNathan34/FilePoint-App/releases/latest/download/FilePoint-Desktop-0.4.1-arm64.zip) |
 
-Click a breadcrumb to open a parent folder, click the address bar's empty area (or press Ctrl+L) to enter a path, and use the breadcrumb overflow menu for hidden ancestors. The View menu contains compact rows, hidden items and the preview pane. The More menu contains server sign-in, navigation pins, transparency and background choices. These appearance settings stay local to FilePoint Desktop. Hidden items includes Windows hidden/system attributes and dot-prefixed names.
+Run the MSI and open **FilePoint Desktop** from Start. For the portable version, extract the entire ZIP and run `FilePoint.Desktop.exe`; keep its `Assets` folder alongside it. No separate .NET installation is needed. SHA-256 checksums are included with the [release](https://github.com/JNathan34/FilePoint-App/releases/latest).
 
-- Open folders in tabs, navigate Back/Forward/Up, sort columns and search names in the current folder.
-- Preview supported images and text using the Preview button. Text previews read at most 64 KB; images at most 12 MB.
-- Copy and paste files or folders between locations, including between your PC and server. Windows Explorer file copies and incoming drops are supported. Drag local files out to Explorer, or drag local/server items into another FilePoint tab's folder view.
-- Create folders, rename items and move deleted items to the local Windows Recycle Bin or server Recycle Bin. Server recovery uses the FilePoint web app; local recovery uses Windows Recycle Bin.
-- File copies never overwrite or merge existing destination names. Cancellation discards the unfinished file; files already completed and newly created folders remain. Linked files/folders are not followed during recursive copies.
+Local files are ready immediately. Open **More → Connect server** to sign in to your FilePoint server. Your server account determines which sources and operations are available.
 
-**Opening server files downloads a separate local copy. Edits to that copy are not uploaded automatically.** Copy the edited file back after renaming it or removing the old server file. Server writes require FilePoint's native-files API; reads work with the existing FileBrowser API. Downloads opened in Windows apps are retained under `%LOCALAPPDATA%\FilePoint Desktop\Opened files` so they remain available to the external app.
+<details>
+<summary><strong>Preview pane</strong></summary>
+
+![FilePoint Desktop showing a read-only Markdown preview](docs/images/filepoint-preview.png)
+
+Screenshots show the running WPF interface with sample workspace files.
+
+</details>
+
+## Works offline where it matters
+
+The interface, wallpaper, fonts, standard file icons and device artwork are bundled in the installer. Local browsing works without the internet. Custom folder artwork downloaded from your server is cached for 24 hours, separately for each server and account scope, with a 32 MB limit. Updated icon URLs fetch fresh artwork immediately.
+
+Server sign-in, listings, previews and file transfers need a connection to your server.
+
+## Before you start
+
+- **Server files opened in another app are local copies.** Changes are not uploaded automatically; copy the edited file back yourself.
+- **Copies protect existing files.** Existing destination names are never overwritten or merged. Cancelling removes the unfinished file; completed files and created folders remain.
+- **Server writes need the native-files API.** Reads use the existing FileBrowser API. Your server still enforces permissions.
+- **Recovery uses the relevant Recycle Bin.** Use Windows Recycle Bin for local files and FilePoint Web for server files.
+
+This version does not include automatic updates or background synchronization. See the [full guide](docs/USER-GUIDE.md) for transfer behaviour, appearance settings and current limits.
 
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl+T / Ctrl+W | New tab / close tab |
-| Ctrl+L / Ctrl+F | Address / search this folder |
-| Alt+Left / Right / Up | Back / forward / parent |
-| F5 | Refresh |
-| Enter / F2 / Delete | Open / rename / Recycle Bin |
-| Ctrl+C / Ctrl+V | Copy / paste |
+| `Ctrl+T` / `Ctrl+W` | New tab / close tab |
+| `Ctrl+L` / `Ctrl+F` | Address bar / search this folder |
+| `Alt+Left` / `Alt+Right` / `Alt+Up` | Back / forward / parent folder |
+| `F5` | Refresh |
+| `Enter` / `F2` / `Delete` | Open / rename / Recycle Bin |
+| `Ctrl+C` / `Ctrl+V` | Copy / paste |
 
-## Build and verify
+## Build from source
 
-Requires the .NET 10 SDK on Windows. There are no application NuGet dependencies.
+Use the **.NET 10 SDK on Windows** and PowerShell 7 for packaging. There are no application NuGet dependencies.
 
 ```powershell
+git clone https://github.com/JNathan34/FilePoint-App.git
+cd FilePoint-App
 dotnet build src/FilePoint.Desktop -c Release
 dotnet run --project tests -c Release
 pwsh -File installer/Build.ps1 -Architecture x64
 pwsh -File installer/Build.ps1 -Architecture arm64
 ```
 
-The prepared icon assets are checked in; normal builds require no icon downloads or Node runtime. To regenerate the artwork from the captured web mapping, run `npm ci --ignore-scripts` followed by `npm run icons` in `tools`. SVG logos are rasterized during this optional preparation step, and the asset manifest records their sources and SHA-256 hashes.
+The Windows workflow tests the WPF app and builds both architectures. Tests cover file safety, simulated authenticated server transfers, persistent icon caching, all 188 icon sample filenames, previews, navigation, responsive layouts and a 10,000-file directory. Live server behaviour still needs separate verification.
 
-The tests exercise temporary local files, overwrite and recursion protection, cancelled transfers, a simulated authenticated server, and the actual WPF window with 10,000 files, text preview, search, filesystem updates and 720/1180/1440px geometry. They never use saved credentials from another FilePoint app. An authenticated connection to a real server still needs separate live verification.
+| Folder | Contents |
+| --- | --- |
+| [`src/FilePoint.Desktop`](src/FilePoint.Desktop) | Native WPF app and bundled assets |
+| [`tests`](tests) | File operations, server fixture, native UI and icon checks |
+| [`installer`](installer) | WiX MSI definitions and packaging script |
+| [`tools`](tools) | Optional icon asset preparation; not required to run the app |
+| [`docs`](docs) | User guide, screenshots and asset credits |
 
-The file list uses directory enumeration metadata, batched background loading and recycled row visuals. Navigation folders load when expanded; ordinary refreshes retain existing branches. Server folder artwork uses the same authenticated manifest as the web app and falls back to blue folders when unavailable. Preview decoding and transfers run away from the UI thread. This version does not include automatic updates, background synchronization, content indexing, cloud placeholders, or automatic upload of files edited in other apps. Web account appearance settings are not automatically synchronized.
+## Credits
+
+FilePoint Desktop follows the FilePoint Web design. Office artwork comes from [Icons8](https://icons8.com), language logos from [Devicon](https://devicon.dev), and interface symbols from [Google Material Symbols](https://fonts.google.com/icons). The mountain wallpaper is provided by Unsplash. Bundled third-party notices and source details are listed in [asset credits](docs/ASSETS.md).
