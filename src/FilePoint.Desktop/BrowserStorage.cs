@@ -42,6 +42,9 @@ internal sealed record BrowserLocation(string? Local, string? Source = null, str
 
 internal sealed class BrowserStorage : IDisposable
 {
+    private readonly string iconCacheRoot;
+    internal BrowserStorage(string? iconCacheRoot = null) => this.iconCacheRoot = iconCacheRoot
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FilePoint Desktop", "Icon cache");
     private FilePointApi? api;
     private FolderIcons? folderIcons;
     internal Account? Account { get; private set; }
@@ -57,7 +60,10 @@ internal sealed class BrowserStorage : IDisposable
     {
         api?.Dispose();
         api = connectedApi;
-        folderIcons = new FolderIcons();
+        string identity = connectedApi.ServerAddress.AbsoluteUri + "\n" + account.Username + "\n"
+            + System.Text.Json.JsonSerializer.Serialize(account.Scopes);
+        string cacheKey = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
+        folderIcons = new FolderIcons(Path.Combine(iconCacheRoot, cacheKey));
         Account = account;
         Server = server;
     }

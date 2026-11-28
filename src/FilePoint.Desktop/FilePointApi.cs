@@ -46,6 +46,7 @@ internal sealed class FilePointApi : IDisposable
     private const string NativeFiles = "/__foldericons/native-files";
     private const string RecycleEndpoint = "/__foldericons/recycle-bin";
     private readonly HttpClient client;
+    internal Uri ServerAddress => client.BaseAddress!;
     internal Uri RecycleBinPage => new(client.BaseAddress!, "/?plexpointRecycleBin=1");
 
     internal FilePointApi(Uri address, HttpMessageHandler? handler = null)

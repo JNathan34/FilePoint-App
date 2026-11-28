@@ -81,7 +81,7 @@ internal static class Program
         await ThrowsAsync<OperationCanceledException>(() => BrowserFiles.CopyAsync([large], destination, new InlineProgress(_ => cancelLocal.Cancel()), cancelLocal.Token), "Cancel active local copy");
         Check(!File.Exists(Path.Combine(destination, "large.bin")) && !Directory.GetFiles(destination, "*.partial").Any(), "Active local cancellation removes partial bytes");
 
-        using var storage = new BrowserStorage();
+        using var storage = new BrowserStorage(Path.Combine(root, "storage-icon-cache"));
         var localEntries = storage.Enumerate(new(source), false, CancellationToken.None).ToArray();
         Check(localEntries.Any(item => item.Name == "notes.txt") && localEntries.Any(item => item.IsDirectory), "Offline local enumeration");
         var hidden = Path.Combine(source, "hidden.txt"); File.WriteAllText(hidden, "hidden"); File.SetAttributes(hidden, FileAttributes.Hidden);
@@ -119,6 +119,23 @@ internal static class Program
         var artwork = storage.FolderArtwork(server, CancellationToken.None);
         Check(artwork.ContainsKey("nested") && artwork["nested"].IsFrozen, "Server Material folder artwork renders as a reusable frozen image");
         Check(artwork["Server copy"] is BitmapSource { PixelWidth: > 0 }, "Custom server ICO artwork decodes");
+        string cacheDirectory = Path.Combine(root, "persistent-icons");
+        var choice = new IconChoice(null, "/__foldericons/icon?source=Test&path=Folder&v=1");
+        int initialRequests = handler.IconRequests;
+        byte[] cachedIcon = new FolderIcons(cacheDirectory).Load(choice, api);
+        Check(handler.IconRequests == initialRequests + 1, "Custom artwork downloaded once");
+        Check(new FolderIcons(cacheDirectory).Load(choice, api).SequenceEqual(cachedIcon)
+            && handler.IconRequests == initialRequests + 1, "New app instance reuses disk artwork without HTTP");
+        new FolderIcons(cacheDirectory).Load(choice with { Url = choice.Url + "2" }, api);
+        Check(handler.IconRequests == initialRequests + 2, "Updated icon URL bypasses old cache");
+        foreach (string cacheFile in Directory.GetFiles(cacheDirectory)) File.SetLastWriteTimeUtc(cacheFile, DateTime.UtcNow.AddDays(-2));
+        new FolderIcons(cacheDirectory).Load(choice, api);
+        Check(handler.IconRequests == initialRequests + 3, "Expired custom artwork refreshes");
+        foreach (string cacheFile in Directory.GetFiles(cacheDirectory)) File.WriteAllBytes(cacheFile, [1, 2, 3]);
+        new FolderIcons(cacheDirectory).Load(choice, api);
+        Check(handler.IconRequests == initialRequests + 4, "Damaged artwork cache recovers");
+        new FolderIcons(Path.Combine(root, "another-account")).Load(choice, api);
+        Check(handler.IconRequests == initialRequests + 5, "Account caches do not share custom artwork");
         await ThrowsAsync<IOException>(() => storage.CopyAsync([original], server, reports, CancellationToken.None), "Remote conflicts never overwrite");
         var remote = storage.Enumerate(server, false, CancellationToken.None).First(item => item.Name == "remote.txt");
         Check(Encoding.UTF8.GetString(await Task.Run(() => storage.Preview(remote, 6, CancellationToken.None))) == "Server", "Remote preview uses bounded byte range");
@@ -141,7 +158,7 @@ internal static class Program
         UiTheme.Load(app);
         int iconSnapshot = Array.IndexOf(args, "--render");
         IconTests.Run(iconSnapshot >= 0 ? Path.ChangeExtension(args[iconSnapshot + 1], ".icons.png") : null);
-        using var storage = new BrowserStorage();
+        using var storage = new BrowserStorage(Path.Combine(root, "storage-icon-cache"));
         var window = new BrowserWindow(storage, restoreSession: false, appearance: new DesktopAppearance { StoragePath = Path.Combine(root, "appearance.json") });
         Exception? failure = null;
         window.Loaded += async (_, _) =>
@@ -302,6 +319,7 @@ internal static class Program
         internal Dictionary<string, (string Path, MemoryStream Data)> Uploads { get; } = [];
         private readonly HashSet<string> directories = ["/"];
         internal bool Cancelled, Recycled;
+        internal int IconRequests;
         protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken) => Handle(request);
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(Handle(request));
         private HttpResponseMessage Handle(HttpRequestMessage request)
@@ -318,7 +336,7 @@ internal static class Program
                 ["nested"] = new { material = "folder" },
                 ["Server copy"] = new { url = "/__foldericons/icon?source=Test%20source&path=Server%20copy" }
             } });
-            if (endpoint == "/__foldericons/icon") return new(HttpStatusCode.OK) { Content = new ByteArrayContent(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.ico"))) };
+            if (endpoint == "/__foldericons/icon") { IconRequests++; return new(HttpStatusCode.OK) { Content = new ByteArrayContent(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.ico"))) }; }
             if (endpoint == "/api/resources" && request.Method == HttpMethod.Get)
             {
                 string parent = Value("path").TrimEnd('/') + "/";

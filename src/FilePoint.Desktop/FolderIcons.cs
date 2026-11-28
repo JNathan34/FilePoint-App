@@ -16,12 +16,14 @@ internal sealed class FolderIcons
 {
     private readonly string assetPath = Path.Combine(AppContext.BaseDirectory, "Assets");
     private readonly Dictionary<string, int> codePoints;
+    private readonly string? cachePath;
     private readonly ConcurrentDictionary<string, byte[]> material = new();
     private sealed record CachedIcon(DateTimeOffset Expires, Lazy<byte[]> Bytes);
     private readonly ConcurrentDictionary<string, CachedIcon> remote = new();
 
-    internal FolderIcons()
+    internal FolderIcons(string? cachePath = null)
     {
+        this.cachePath = cachePath;
         codePoints = File.ReadLines(Path.Combine(assetPath, "MaterialSymbolsOutlined.codepoints"))
             .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             .Where(parts => parts.Length == 2)
@@ -61,7 +63,51 @@ internal sealed class FolderIcons
             throw;
         }
 
-        CachedIcon NewIcon(string link) => new(now.AddSeconds(15), new Lazy<byte[]>(() => LoadRemote(link, api)));
+        CachedIcon NewIcon(string link) => new(now.AddHours(24), new Lazy<byte[]>(() => LoadCached(link, api)));
+    }
+
+    private byte[] LoadCached(string url, FilePointApi api)
+    {
+        string? path = cachePath is null ? null : Path.Combine(cachePath,
+            Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(url))) + ".ico");
+        if (path is not null)
+        {
+            try
+            {
+                var file = new FileInfo(path);
+                if (file.Exists && file.Length is > 0 and <= 8 * 1024 * 1024
+                    && file.LastWriteTimeUtc > DateTime.UtcNow.AddHours(-24))
+                {
+                    byte[] bytes = File.ReadAllBytes(path);
+                    // A damaged cache must never prevent a fresh download.
+                    _ = BrowserIcons.Decode(bytes);
+                    return bytes;
+                }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException) { }
+        }
+        byte[] image = LoadRemote(url, api);
+        _ = BrowserIcons.Decode(image);
+        if (path is not null)
+        {
+            try
+            {
+                Directory.CreateDirectory(cachePath!);
+                // Bound disk usage; oldest artwork is downloaded again when needed.
+                var files = new DirectoryInfo(cachePath!).GetFiles("*.ico").OrderByDescending(file => file.LastWriteTimeUtc).ToArray();
+                long total = image.Length;
+                for (int index = 0; index < files.Length; index++)
+                {
+                    total += files[index].Length;
+                    if (index >= 255 || total > 32 * 1024 * 1024) files[index].Delete();
+                }
+                string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try { File.WriteAllBytes(temporary, image); File.Move(temporary, path, true); }
+                finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+        return image;
     }
 
     private byte[] LoadRemote(string url, FilePointApi api)
