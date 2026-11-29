@@ -30,7 +30,7 @@ internal partial class BrowserWindow
         internal BrowserLocation? Location { get; } = location;
         internal bool ChildrenLoaded { get; set; }
         internal bool Loading { get; set; }
-        internal Image Icon { get; } = new() { Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Source = BrowserIcons.Place(symbol) };
+        internal Image Icon { get; } = new() { Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Source = symbol == "folder" && location?.IsLocal == true ? BrowserIcons.Folder(location.Local!) : BrowserIcons.Place(symbol) };
         internal void SetHeader()
         {
             var panel = new DockPanel();
@@ -96,6 +96,7 @@ internal partial class BrowserWindow
         finally { updatingSidebar = false; }
         if (storage.Connected && storage.Account!.Scopes.FirstOrDefault(scope => scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)) is { } home)
             _ = LoadHomeNavigation(new(null, home.Name), generation);
+        else if (storage.Connected) _ = LoadRootNavigationArtwork(generation);
     }
 
     private async Task LoadHomeNavigation(BrowserLocation home, int generation)
@@ -117,10 +118,7 @@ internal partial class BrowserWindow
                 }
             }
             finally { updatingSidebar = previous; }
-            var icons = await Task.Run(() => storage.FolderArtwork(home, navigationCancellation.Token), navigationCancellation.Token);
-            if (closed || generation != navigationGeneration) return;
-            foreach (var node in navigationRoots)
-                if (node.Location?.Parent == home && icons.TryGetValue(node.Location.Name, out var icon)) node.Icon.Source = icon;
+            await LoadRootNavigationArtwork(generation);
             if (Tabs.SelectedItem is not null) SyncNavigation(Location);
         }
         catch (OperationCanceledException) { }
@@ -128,6 +126,18 @@ internal partial class BrowserWindow
         {
             if (!closed && generation == navigationGeneration) SetStatus("Couldn't load server folders. Reconnect to try again.", true);
         }
+    }
+
+    private async Task LoadRootNavigationArtwork(int generation)
+    {
+        try
+        {
+            var icons = await Task.Run(() => storage.FolderArtwork(new BrowserLocation(null), navigationCancellation.Token), navigationCancellation.Token);
+            if (closed || generation != navigationGeneration || !storage.Connected) return;
+            foreach (var node in navigationRoots)
+                if (node.Location is { IsLocal: false } location && icons.TryGetValue(location.Name, out var image)) node.Icon.Source = image;
+        }
+        catch (OperationCanceledException) { }
     }
 
     private async Task ExpandNode(NavigationNode node)
@@ -141,6 +151,10 @@ internal partial class BrowserWindow
                 .Where(entry => entry.IsDirectory).OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray(), navigationCancellation.Token);
             if (closed || !Attached(node)) return;
             ReplaceChildren(node, folders);
+            var icons = await Task.Run(() => storage.FolderArtwork(location, navigationCancellation.Token), navigationCancellation.Token);
+            if (closed || !Attached(node)) return;
+            foreach (var child in node.Items.OfType<NavigationNode>())
+                if (child.Location is { } childLocation && icons.TryGetValue(childLocation.Name, out var image)) child.Icon.Source = image;
             if (Tabs.SelectedItem is not null && Contains(location, Location)) SyncNavigation(Location);
         }
         catch (OperationCanceledException) { }

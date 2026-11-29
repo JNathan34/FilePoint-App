@@ -19,6 +19,10 @@ internal sealed class HomeShortcut
     public bool Custom { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public string DisplayName => string.IsNullOrWhiteSpace(Title) ? Name : Title;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public System.Windows.Media.ImageSource? Artwork { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public System.Windows.Media.ImageSource Icon => Artwork ?? (Symbol == "folder" ? BrowserIcons.Folder(Address) : BrowserIcons.Place(Symbol));
     internal bool InAccount(string? owner) => Owner is null || Owner == owner;
     public override string ToString() => DisplayName;
 }

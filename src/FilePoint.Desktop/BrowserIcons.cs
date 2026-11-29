@@ -20,6 +20,7 @@ internal static class BrowserIcons
 {
     private static readonly ConcurrentDictionary<string, ImageSource> Cache = new();
     private static readonly string AssetsPath = Path.Combine(AppContext.BaseDirectory, "Assets");
+    private static readonly Lazy<GlyphTypeface> ContentTypeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialSymbolsFilled.ttf"))));
     private static readonly Lazy<GlyphTypeface> Typeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialSymbolsOutlined.ttf"))));
     private static readonly Lazy<Dictionary<string, int>> CodePoints = new(() => File.ReadLines(Path.Combine(AssetsPath, "MaterialSymbolsOutlined.codepoints"))
         .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(parts => parts.Length == 2)
@@ -32,17 +33,20 @@ internal static class BrowserIcons
     internal static IconManifestFile FileTypes => Manifest.Value;
 
     // Toolbar glyphs always use the bundled Material set. No OS private-use glyphs.
-    internal static ImageSource Symbol(string name, string color = "#2196F3") => Cache.GetOrAdd("symbol:" + name + color, _ =>
+    internal static ImageSource Symbol(string name, string color = "#2196F3") => RenderSymbol(name, color, false);
+    internal static ImageSource ContentSymbol(string name, string color = "#2196F3") => RenderSymbol(name, color, true);
+    private static ImageSource RenderSymbol(string name, string color, bool content) => Cache.GetOrAdd("symbol:" + content + name + color, _ =>
     {
-        if (!CodePoints.Value.TryGetValue(name, out int point) || !Typeface.Value.CharacterToGlyphMap.TryGetValue(point, out ushort glyph))
+        var typeface = content ? ContentTypeface.Value : Typeface.Value;
+        if (!CodePoints.Value.TryGetValue(name, out int point) || !typeface.CharacterToGlyphMap.TryGetValue(point, out ushort glyph))
         {
             point = CodePoints.Value["help_outline"];
-            glyph = Typeface.Value.CharacterToGlyphMap[point];
+            glyph = typeface.CharacterToGlyphMap[point];
         }
-        var geometry = Typeface.Value.GetGlyphOutline(glyph, 100, 100);
+        var geometry = typeface.GetGlyphOutline(glyph, 100, 100);
         Rect bounds = geometry.Bounds;
         if (bounds.IsEmpty || bounds.Width == 0 || bounds.Height == 0) return PlainDocument();
-        double scale = 28 / Math.Max(bounds.Width, bounds.Height);
+        double scale = (content ? 32 * .82 : 28) / Math.Max(bounds.Width, bounds.Height);
         return Draw(32, drawing =>
         {
             drawing.PushTransform(new TranslateTransform((32 - bounds.Width * scale) / 2 - bounds.X * scale, (32 - bounds.Height * scale) / 2 - bounds.Y * scale));
@@ -52,7 +56,7 @@ internal static class BrowserIcons
         });
     });
 
-    // Match FilePoint Web's Material locations and original connected-device artwork.
+    // FilePoint Web content uses filled symbols; toolbar controls remain outlined.
     internal static ImageSource Place(string name) => name switch
     {
         "computer" or "phone" or "camera" or "printer" or "device" => AssetImage("Icon-device-" + name + ".ico", 40),
@@ -63,7 +67,7 @@ internal static class BrowserIcons
         "backup" => AssetImage("Place-backup.ico", 44),
         "usb" => AssetImage("Icon-device-usb.ico", 40),
         "video" => AssetImage("Place-media.ico", 44),
-        _ => Symbol(name)
+        _ => ContentSymbol(name)
     };
 
     internal static string DriveSymbol(DriveType type) => type switch
@@ -83,26 +87,40 @@ internal static class BrowserIcons
 
     internal static ImageSource For(BrowserEntry entry)
     {
-        if (entry.IsDirectory) return Place(entry.Name.ToLowerInvariant() switch
-        {
-            "documents" => "article", "downloads" => "download", "gallery" or "pictures" => "image",
-            "media" or "videos" => "video", "backup" => "backup", _ => "folder"
-        });
+        if (entry.IsDirectory) return Folder(entry.Path);
         var spec = SpecFor(entry.Name);
         if (spec?.Asset is { } asset)
         {
             if (spec.DocumentBadge) return Cache.GetOrAdd("office:" + asset, _ => OfficeDocument(asset, spec.Accent ?? "#185ABD"));
             return AssetImage(asset, 34, spec.Fallback ?? "description");
         }
-        if (spec?.Material is { } material) return Symbol(material, string.IsNullOrWhiteSpace(spec.Color) ? "#2196F3" : spec.Color);
+        if (spec?.Material is { } material) return ContentSymbol(material, string.IsNullOrWhiteSpace(spec.Color) ? "#2196F3" : spec.Color);
         string ext = Path.GetExtension(entry.Name).ToLowerInvariant();
         return ext switch
         {
-            ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".webp" or ".avif" or ".heic" or ".ico" => Symbol("image", "#68BBE8"),
-            ".mp3" or ".wav" or ".flac" or ".ogg" or ".m4a" => Symbol("audio_file", "#CA8FEF"),
-            ".mp4" or ".mkv" or ".webm" or ".avi" or ".mov" or ".wmv" => Symbol("video_file", "#A88BED"),
-            _ => Symbol("description")
+            ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".webp" or ".avif" or ".heic" or ".ico" => ContentSymbol("image", "#68BBE8"),
+            ".mp3" or ".wav" or ".flac" or ".ogg" or ".m4a" => ContentSymbol("audio_file", "#CA8FEF"),
+            ".mp4" or ".mkv" or ".webm" or ".avi" or ".mov" or ".wmv" => ContentSymbol("video_file", "#A88BED"),
+            _ => ContentSymbol("description")
         };
+    }
+
+    private static readonly (string Path, string Symbol)[] KnownFolders =
+    [
+        (Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "article"),
+        (Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "image"),
+        (Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), "download")
+    ];
+
+    internal static ImageSource Folder(string address)
+    {
+        if (Path.IsPathRooted(address))
+        {
+            string path = Path.TrimEndingDirectorySeparator(address);
+            foreach (var (folder, symbol) in KnownFolders)
+                if (path.Equals(Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase)) return Place(symbol);
+        }
+        return Place("folder");
     }
 
     private static ImageSource AssetImage(string name, double size, string fallback = "description") => Cache.GetOrAdd("asset:" + name + size, _ =>

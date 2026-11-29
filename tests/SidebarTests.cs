@@ -19,7 +19,7 @@ internal static class SidebarTests
         using var storage = new BrowserStorage();
         var api = new FilePointApi(new Uri("https://filepoint.example"), new HomeFixture());
         api.UseToken("test.header.signature");
-        storage.Connect(api, new Account("test", [new("Home", "/")], true, null), "filepoint.example");
+        storage.Connect(api, new Account("test", [new("Home", "/"), new("Server drive", "/")], true, null), "filepoint.example");
         var window = new BrowserWindow(storage, restoreSession: false, homeLayout: HomeLayout.Load(homePath));
         try
         {
@@ -29,9 +29,13 @@ internal static class SidebarTests
             Require(sidebar.Items.OfType<TreeViewItem>().All(item => AutomationProperties.GetName(item) != "Home"), "No redundant Home folder in Navigation");
             Require(((Button)window.FindName("HomeButton")).IsVisible, "Top-left Home button remains available");
             var drive = sidebar.Items.OfType<TreeViewItem>().Single(item => AutomationProperties.GetName(item) == "Server drive");
+            await Until(() => Descendants(drive).OfType<Image>().Any(image => ReferenceEquals(image.Source, BrowserIcons.ContentSymbol("hard_drive"))));
             drive.IsExpanded = true;
             await Until(() => drive.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item) == "Nested"));
             var child = drive.Items.OfType<TreeViewItem>().Single(item => AutomationProperties.GetName(item) == "Nested");
+            await Until(() => Descendants(child).OfType<Image>().Any(image => ReferenceEquals(image.Source, BrowserIcons.ContentSymbol("person"))));
+            var scoped = await Task.Run(() => storage.FolderArtwork(new BrowserLocation(null), CancellationToken.None));
+            Require(ReferenceEquals(scoped["Server drive"], BrowserIcons.ContentSymbol("hard_drive")), "Direct source and sidebar use the same server icon");
             foreach (int width in new[] { 720, 1180 })
             {
                 window.Width = width; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
@@ -58,6 +62,14 @@ internal static class SidebarTests
         Require(condition(), "Server sidebar finished loading");
     }
     private static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+    private static System.Collections.Generic.IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+    {
+        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index); yield return child;
+            foreach (var nested in Descendants(child)) yield return nested;
+        }
+    }
 
     private sealed class HomeFixture : HttpMessageHandler
     {
@@ -67,11 +79,13 @@ internal static class SidebarTests
         {
             Require(request.Headers.Authorization?.Parameter == "test.header.signature", "Server navigation stays authenticated");
             object response;
-            if (request.RequestUri!.AbsolutePath == "/__foldericons/icons") response = new { icons = new { } };
+            if (request.RequestUri!.AbsolutePath == "/__foldericons/icons")
+                response = new { icons = new System.Collections.Generic.Dictionary<string, object> { ["Server drive"] = new { material = "hard_drive" }, ["Nested"] = new { material = "person" } } };
             else if (request.RequestUri.AbsolutePath == "/api/resources")
             {
                 string query = Uri.UnescapeDataString(request.RequestUri.Query);
-                string[] names = query.Contains("path=/Server drive/Nested", StringComparison.Ordinal) ? [] : query.Contains("path=/Server drive", StringComparison.Ordinal) ? ["Nested"] : ["Server drive", "Documents"];
+                string[] names = query.Contains("source=Server drive", StringComparison.Ordinal) ? query.Contains("path=/Nested", StringComparison.Ordinal) ? [] : ["Nested"]
+                    : query.Contains("path=/Server drive/Nested", StringComparison.Ordinal) ? [] : query.Contains("path=/Server drive", StringComparison.Ordinal) ? ["Nested"] : ["Server drive", "Documents"];
                 response = new { folders = names.Select(name => new { name, size = 0, modified = DateTimeOffset.UtcNow, hidden = false }), files = Array.Empty<object>() };
             }
             else throw new InvalidOperationException("Unexpected sidebar fixture request");

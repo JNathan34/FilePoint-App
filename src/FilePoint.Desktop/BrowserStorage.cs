@@ -112,18 +112,35 @@ internal sealed class BrowserStorage : IDisposable
         if (location.IsLocal || location.IsDashboard || !Connected) return result;
         var loader = folderIcons ?? new FolderIcons();
         var currentApi = Api;
+        var currentAccount = Account;
         try
         {
             var manifest = currentApi.GetIcons(location.Source ?? "Home", location.RemotePath);
             foreach (var pair in manifest.Icons ?? [])
             {
                 cancellation.ThrowIfCancellationRequested();
-                try { result[pair.Key] = pair.Value.Material is { } material ? BrowserIcons.Symbol(material) : BrowserIcons.Decode(loader.Load(pair.Value, currentApi)); }
+                try { result[pair.Key] = Decode(pair.Value); }
                 catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or NotSupportedException or ArgumentException) { }
             }
         }
-        catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or System.Text.Json.JsonException) { }
+        catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or System.Text.Json.JsonException or ObjectDisposedException) { }
+        if (location.IsServerHome)
+            foreach (var scope in (currentAccount?.Scopes ?? []).Where(scope => !scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)))
+            {
+                // A direct/scoped source is not a child of the virtual Home
+                // location. Resolve its own icon when Home cannot provide it.
+                string path = scope.Scope?.Trim('/') ?? "";
+                if (path.Length == 0 && result.ContainsKey(scope.Name)) continue;
+                try
+                {
+                    if (currentApi.GetSourceRootIcon(scope.Name, path) is { } choice) result[scope.Name] = Decode(choice);
+                }
+                catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or NotSupportedException or ArgumentException or System.Text.Json.JsonException) { }
+            }
         return result;
+
+        System.Windows.Media.ImageSource Decode(IconChoice choice) => choice.Material is { } material
+            ? BrowserIcons.ContentSymbol(material) : BrowserIcons.Decode(loader.Load(choice, currentApi));
     }
 
     internal void CreateDirectory(BrowserLocation parent, string name)

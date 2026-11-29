@@ -34,7 +34,20 @@ internal static class IconTests
             var actual = BrowserIcons.SpecFor(sample.Key);
             Require(actual == sample.Value, "ZIP sample matches FilePoint Web: " + sample.Key);
         }
-        Require(ReferenceEquals(BrowserIcons.Place("folder"), BrowserIcons.Symbol("folder")), "Folders use the web Material symbol");
+        Require(ReferenceEquals(BrowserIcons.Place("folder"), BrowserIcons.ContentSymbol("folder")), "Folders use the shared web content symbol");
+        using (var policy = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "Content-icons.json"))))
+        {
+            var root = policy.RootElement;
+            Require(root.GetProperty("axes").GetProperty("FILL").GetInt32() == 1 && root.GetProperty("axes").GetProperty("wght").GetInt32() == 500,
+                "Content icons use the web filled, 500-weight variant");
+            Require(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Assets", root.GetProperty("font").GetString()!)))) == root.GetProperty("sha256").GetString(),
+                "Content font matches the shared Desktop/Lite manifest");
+        }
+        var filled = new DrawingVisual();
+        using (var drawing = filled.RenderOpen()) drawing.DrawImage(BrowserIcons.Place("folder"), new Rect(0, 0, 32, 32));
+        var folderBitmap = new RenderTargetBitmap(32, 32, 96, 96, PixelFormats.Pbgra32); folderBitmap.Render(filled);
+        byte[] centre = new byte[4]; folderBitmap.CopyPixels(new Int32Rect(16, 18, 1, 1), centre, 4, 0);
+        Require(centre[3] > 200, "The default folder has a filled body rather than a hollow outline");
         var samples = new List<(string Name, ImageSource Image)>();
         foreach (string symbol in new[] { "arrow_back", "arrow_forward", "arrow_upward", "refresh", "search", "add", "close", "content_copy", "content_paste", "drive_file_rename_outline", "upload", "delete", "sort", "view_list", "more_horiz", "home", "edit", "create_new_folder" })
             samples.Add((symbol.Replace('_', ' '), BrowserIcons.Symbol(symbol, "#D3DFE8")));

@@ -119,18 +119,19 @@ internal partial class BrowserWindow
     private async Task<List<HomeTile>> DiscoverServerHome(string owner, CancellationToken cancellation)
     {
         var scopes = storage.Account!.Scopes.ToArray();
+        var pins = homeLayout.AllItems.Where(item => item.Custom && item.Owner == owner).Select(item => (item.Name, Location: BrowserLocation.Parse(item.Address))).ToArray();
         try
         {
             return await Task.Run(() =>
             {
                 var result = new List<HomeTile>();
                 var volumes = storage.HomeVolumes();
+                var icons = storage.FolderArtwork(new(null), cancellation);
                 foreach (var scope in scopes)
                 {
                     cancellation.ThrowIfCancellationRequested();
                     if (owner != storage.AccountIdentity) return [];
                     var root = new BrowserLocation(null, scope.Name);
-                    var icons = storage.FolderArtwork(scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase) ? root : new(null), cancellation);
                     var entries = scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)
                         ? storage.Enumerate(root, false, cancellation).Where(entry => entry.IsDirectory).Select(entry => (entry.Name, Location: BrowserLocation.Parse(entry.Path)))
                         : new[] { (scope.Name, Location: root) };
@@ -144,6 +145,13 @@ internal partial class BrowserWindow
                         }
                         result.Add(new(name, location, used.HasValue ? "hard_drive" : "folder", detail, used, Artwork: icons.GetValueOrDefault(name)));
                     }
+                }
+                foreach (var group in pins.Where(pin => pin.Location.Parent is not null).GroupBy(pin => pin.Location.Parent!))
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                    var artwork = group.Key.IsServerHome ? icons : storage.FolderArtwork(group.Key, cancellation);
+                    foreach (var pin in group)
+                        result.Add(new(pin.Name, pin.Location, "folder", "Pinned server folder", Artwork: artwork.GetValueOrDefault(pin.Location.Name)));
                 }
                 return result;
             }, cancellation);
@@ -214,7 +222,7 @@ internal partial class BrowserWindow
     {
         var tile = homeTiles.GetValueOrDefault(item.Id);
         var panel = new DockPanel(); double size = homeLayout.CompactCards ? 30 : 40;
-        panel.Children.Add(new Image { Source = tile?.Artwork ?? BrowserIcons.Place(item.Symbol), Width = size, Height = size, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(new Image { Source = tile?.Artwork ?? item.Icon, Width = size, Height = size, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = item.DisplayName, FontSize = homeLayout.CompactCards ? 14 : 16, TextTrimming = TextTrimming.CharacterEllipsis });
         if (homeLayout.ShowCapacity && tile?.Used is { } used)
@@ -261,7 +269,9 @@ internal partial class BrowserWindow
 
     private void CustomiseHome()
     {
-        var dialog = new HomeEditorWindow(this, homeLayout.Copy(), storage.AccountIdentity, edited =>
+        var working = homeLayout.Copy();
+        foreach (var item in working.AllItems) item.Artwork = homeTiles.GetValueOrDefault(item.Id)?.Artwork;
+        var dialog = new HomeEditorWindow(this, working, storage.AccountIdentity, edited =>
         {
             foreach (var item in homeLayout.AllItems.Where(item => !item.Custom))
                 if (edited.Find(item.Id) is null) edited.Discover(item, homeLayout.SectionOf(item.Id).Id);

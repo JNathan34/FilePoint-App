@@ -9,7 +9,7 @@
         <DockPanel Margin="3,6">
             <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Visible,Mode=TwoWay}" VerticalAlignment="Center"
                       Margin="0,0,10,0" AutomationProperties.Name="{Binding DisplayName}" ToolTip="Show on Home" />
-            <local:IconImage Symbol="{Binding Symbol}" Width="26" Height="26" Margin="2,0,12,0" DockPanel.Dock="Left" Tint="{DynamicResource AccentTextBrush}" />
+            <Image Source="{Binding Icon}" Width="26" Height="26" Margin="2,0,12,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
             <StackPanel><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" FontSize="14" />
                 <TextBlock Text="{Binding Address}" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0" />
             </StackPanel>
