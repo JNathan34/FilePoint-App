@@ -48,7 +48,7 @@ internal static class SidebarTests
                     "Nested rows retain indentation and do not overlap their parent's hover surface");
                 var before = childRow.RenderSize;
                 child.IsSelected = true; window.UpdateLayout();
-                Require(childRow.RenderSize == before && parentRow.ActualHeight == 30,
+                Require(childRow.RenderSize == before && parentRow.ActualHeight == 26,
                     "Selection keeps row geometry fixed at both sidebar widths");
                 child.IsSelected = false;
             }

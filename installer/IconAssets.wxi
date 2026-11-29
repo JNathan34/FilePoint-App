@@ -1,4 +1,8 @@
 <Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <File Source="$(var.PublishDir)\Assets\MaterialToolbarFilled.ttf" />
+  <File Source="$(var.PublishDir)\Assets\MaterialToolbarOutlined.ttf" />
+  <File Source="$(var.PublishDir)\Assets\Toolbar-icons.json" />
+  <File Source="$(var.PublishDir)\Assets\Web-symbols.json" />
   <File Source="$(var.PublishDir)\Assets\Icon-manifest.json" />
   <File Source="$(var.PublishDir)\Assets\Icon-devicon-LICENSE.txt" />
   <File Source="$(var.PublishDir)\Assets\Icon-96-microsoft-access-2019.png" />

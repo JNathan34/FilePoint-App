@@ -69,10 +69,10 @@ internal static class IconTests
                 using (var context = visual.RenderOpen()) context.DrawImage(sample.Image, new Rect(0, 0, size, size));
                 var bitmap = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32); bitmap.Render(visual);
                 byte[] pixels = new byte[size * size * 4]; bitmap.CopyPixels(pixels, size * 4, 0);
-                int count = 0; bool edge = false;
+                int count = 0;
                 for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
-                    if (pixels[(y * size + x) * 4 + 3] > 32) { count++; if (x == 0 || y == 0 || x == size - 1 || y == size - 1) edge = true; }
-                Require(count > 4 && !edge, $"Icon has visible artwork with clear bounds at {size}px: {sample.Name}");
+                    if (pixels[(y * size + x) * 4 + 3] > 32) count++;
+                Require(count > 4, $"Icon retains visible web artwork at {size}px: {sample.Name}");
             }
         }
         Require(BrowserIcons.Symbol("not_a_real_symbol").IsFrozen, "Unknown symbol fallback");

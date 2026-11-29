@@ -22,10 +22,10 @@ internal static class BrowserIcons
     private static readonly ConcurrentDictionary<ImageSource, bool> ContentSymbols = new();
     private static readonly string AssetsPath = Path.Combine(AppContext.BaseDirectory, "Assets");
     private static readonly Lazy<GlyphTypeface> ContentTypeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialSymbolsFilled.ttf"))));
-    private static readonly Lazy<GlyphTypeface> Typeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialSymbolsOutlined.ttf"))));
-    private static readonly Lazy<Dictionary<string, int>> CodePoints = new(() => File.ReadLines(Path.Combine(AssetsPath, "MaterialSymbolsOutlined.codepoints"))
-        .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(parts => parts.Length == 2)
-        .GroupBy(parts => parts[0]).ToDictionary(group => group.Key, group => int.Parse(group.First()[1], NumberStyles.HexNumber)));
+    private static readonly Lazy<GlyphTypeface> ToolbarTypeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialToolbarFilled.ttf"))));
+    private static readonly Lazy<GlyphTypeface> ToolbarOutlineTypeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialToolbarOutlined.ttf"))));
+    private static readonly Lazy<Dictionary<string, Dictionary<string, ushort>>> WebGlyphs = new(() =>
+        JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, ushort>>>(File.ReadAllText(Path.Combine(AssetsPath, "Web-symbols.json")))!);
     private static readonly Lazy<IconManifestFile> Manifest = new(() =>
     {
         try { return JsonSerializer.Deserialize<IconManifestFile>(File.ReadAllText(Path.Combine(AssetsPath, "Icon-manifest.json")), new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? new([], [], []); }
@@ -33,8 +33,8 @@ internal static class BrowserIcons
     });
     internal static IconManifestFile FileTypes => Manifest.Value;
 
-    // Toolbar glyphs always use the bundled Material set. No OS private-use glyphs.
-    internal static ImageSource Symbol(string name, string color = "#2196F3") => RenderSymbol(name, color, false);
+    // The web uses FILL=1, weight 400 for controls, except outlined Copy.
+    internal static ImageSource Symbol(string name, string color = "#2196F3", bool outlined = false) => RenderSymbol(name, color, false, outlined);
     internal static ImageSource ContentSymbol(string name, string color = "#2196F3")
     {
         var image = RenderSymbol(name, color, true); ContentSymbols.TryAdd(image, true); return image;
@@ -50,40 +50,42 @@ internal static class BrowserIcons
             drawing.Pop();
         });
     }
-    private static ImageSource RenderSymbol(string name, string color, bool content) => Cache.GetOrAdd("symbol:" + content + name + color, _ =>
+    private static ImageSource RenderSymbol(string name, string color, bool content, bool outlined = false) => Cache.GetOrAdd("symbol:" + content + outlined + name + color, _ =>
     {
-        var typeface = content ? ContentTypeface.Value : Typeface.Value;
-        if (!CodePoints.Value.TryGetValue(name, out int point) || !typeface.CharacterToGlyphMap.TryGetValue(point, out ushort glyph))
-        {
-            point = CodePoints.Value["help_outline"];
-            glyph = typeface.CharacterToGlyphMap[point];
-        }
-        var geometry = typeface.GetGlyphOutline(glyph, 100, 100);
+        var typeface = content ? ContentTypeface.Value : outlined ? ToolbarOutlineTypeface.Value : ToolbarTypeface.Value;
+        var glyphs = WebGlyphs.Value[content ? "content" : outlined ? "outlined" : "filled"];
+        if (!glyphs.TryGetValue(name, out ushort glyph)) glyph = glyphs["help_outline"];
+        const double em = 32;
+        var geometry = typeface.GetGlyphOutline(glyph, em, em);
         Rect bounds = geometry.Bounds;
         if (bounds.IsEmpty || bounds.Width == 0 || bounds.Height == 0) return PlainDocument();
-        double scale = (content ? 32 * .82 : 28) / Math.Max(bounds.Width, bounds.Height);
         return Draw(32, drawing =>
         {
-            drawing.PushTransform(new TranslateTransform((32 - bounds.Width * scale) / 2 - bounds.X * scale, (32 - bounds.Height * scale) / 2 - bounds.Y * scale));
-            drawing.PushTransform(new ScaleTransform(scale, scale));
+            // CSS line-height:1 centres the font's em box, not each glyph's ink.
+            // Retain the real advance/baseline so arrows, dots, folders and people
+            // keep exactly the proportions of the web font.
+            double baseline = em * (typeface.Baseline - (typeface.Height - 1) / 2);
+            drawing.PushTransform(new TranslateTransform((em - typeface.AdvanceWidths[glyph] * em) / 2, baseline));
             drawing.DrawGeometry(Brush(color), null, geometry);
-            drawing.Pop(); drawing.Pop();
+            drawing.Pop();
         });
     });
 
-    // FilePoint Web content uses filled symbols; toolbar controls remain outlined.
+    // Place images fill the web preview box; do not add a second layer of padding.
     internal static ImageSource Place(string name) => name switch
     {
-        "computer" or "phone" or "camera" or "printer" or "device" => AssetImage("Icon-device-" + name + ".ico", 40),
-        "network_drive" or "dns" or "optical_drive" or "hard_drive" => AssetImage("Place-drive.ico", 48),
-        "article" => AssetImage("Place-documents.ico", 44),
-        "download" => AssetImage("Place-downloads.ico", 44),
-        "image" => AssetImage("Place-gallery.ico", 44),
-        "backup" => AssetImage("Place-backup.ico", 44),
-        "usb" => AssetImage("Icon-device-usb.ico", 40),
-        "video" => AssetImage("Place-media.ico", 44),
+        "computer" or "phone" or "camera" or "printer" or "device" => PlaceAsset("Icon-device-" + name + ".ico"),
+        "network_drive" or "dns" or "optical_drive" or "hard_drive" => PlaceAsset("Place-drive.ico"),
+        "article" => PlaceAsset("Place-documents.ico"),
+        "download" => PlaceAsset("Place-downloads.ico"),
+        "image" => PlaceAsset("Place-gallery.ico"),
+        "backup" => PlaceAsset("Place-backup.ico"),
+        "usb" => PlaceAsset("Icon-device-usb.ico"),
+        "video" => PlaceAsset("Place-media.ico"),
         _ => ContentSymbol(name)
     };
+
+    private static ImageSource PlaceAsset(string name) => Cache.GetOrAdd("place:" + name, _ => ReadAsset(name));
 
     internal static string DriveSymbol(DriveType type) => type switch
     { DriveType.Network => "network_drive", DriveType.Removable => "usb", DriveType.CDRom => "optical_drive", _ => "hard_drive" };
@@ -189,7 +191,7 @@ internal static class BrowserIcons
     internal static ImageSource Decode(byte[] bytes)
     {
         using var stream = new MemoryStream(bytes);
-        var image = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames.OrderBy(frame => Math.Abs(frame.PixelWidth - 48)).First();
+        var image = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames.OrderByDescending(frame => frame.PixelWidth).First();
         image.Freeze(); return image;
     }
 }

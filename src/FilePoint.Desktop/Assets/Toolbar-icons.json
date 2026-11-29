@@ -1,0 +1,29 @@
+{
+  "sourceSha256": "9f8e94f0b45dedf9a6a71d1a942e1e2d1b865d430a1a2f62f0bda391042d1a4f",
+  "variants": {
+    "filled": {
+      "font": "MaterialToolbarFilled.ttf",
+      "axes": {
+        "FILL": 1,
+        "wght": 400,
+        "GRAD": 0,
+        "opsz": 24
+      },
+      "sha256": "112f04b9545965a9a5a5053e964f527838994d2ddc685e4ddb29bfbb3adf5398"
+    },
+    "outlined": {
+      "font": "MaterialToolbarOutlined.ttf",
+      "axes": {
+        "FILL": 0,
+        "wght": 400,
+        "GRAD": 0,
+        "opsz": 24
+      },
+      "sha256": "0eb69b07cb475cdfd761c4669d0eef56354967d2c1ffd094571ca8cfe5f6e1a1"
+    }
+  },
+  "navigationEm": 17.92,
+  "commandEm": 20,
+  "chevronEm": 16,
+  "reference": "FilePoint Web client.js explorerNavButton and explorerToolbarButton; base CSS Material Symbols"
+}

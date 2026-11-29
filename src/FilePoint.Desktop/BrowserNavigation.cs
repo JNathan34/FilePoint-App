@@ -30,13 +30,13 @@ internal partial class BrowserWindow
         internal BrowserLocation? Location { get; } = location;
         internal bool ChildrenLoaded { get; set; }
         internal bool Loading { get; set; }
-        internal ContentIconImage Icon { get; } = new() { Width = 24, Height = 24, EmSize = 21.44, Margin = new Thickness(0, 0, 5, 0), Source = symbol == "folder" && location?.IsLocal == true ? BrowserIcons.Folder(location.Local!) : BrowserIcons.Place(symbol) };
+        internal ContentIconImage Icon { get; } = new() { Width = 21.6, Height = 21.6, EmSize = 19.296, Margin = new Thickness(0, 0, 4.32, 0), Source = symbol == "folder" && location?.IsLocal == true ? BrowserIcons.Folder(location.Local!) : BrowserIcons.Place(symbol) };
         internal void SetHeader()
         {
             var panel = new DockPanel();
             Icon.Margin = new Thickness(0);
-            panel.Children.Add(new Border { Child = Icon, Background = Brushes.Transparent, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 5, 0) });
-            panel.Children.Add(new TextBlock { Text = label, FontSize = 16, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            panel.Children.Add(new Border { Child = Icon, Background = Brushes.Transparent, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 4.32, 0) });
+            panel.Children.Add(new TextBlock { Text = label, FontSize = 14.4, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
             Header = panel; Tag = Location;
             AutomationProperties.SetName(this, label);
         }
@@ -309,10 +309,14 @@ internal partial class BrowserWindow
     {
         if (Tabs.SelectedItem is null) return;
         bool folder = !Location.IsDashboard && !Location.IsServerHome && operation is null;
-        NewButton.IsEnabled = PasteButton.IsEnabled = UploadButton.IsEnabled = folder;
-        CopyButton.IsEnabled = FilesGrid.SelectedItems.Count > 0;
+        NewButton.IsEnabled = PasteButton.IsEnabled = folder;
+        CopyButton.IsEnabled = CutButton.IsEnabled = operation is null && FilesGrid.SelectedItems.Count > 0;
+        ShareButton.IsEnabled = operation is null && FilesGrid.SelectedItems.Count == 1;
         RenameButton.IsEnabled = operation is null && FilesGrid.SelectedItems.Count == 1;
         DeleteButton.IsEnabled = operation is null && FilesGrid.SelectedItems.Count > 0;
+        UpButton.IsEnabled = Location.Parent is not null;
+        SortButton.IsEnabled = ViewButton.IsEnabled = !Location.IsDashboard;
+        ViewIcon.Symbol = Location.IsDashboard ? "grid_view" : "view_list";
     }
 
     private void BeginAddressEdit()
@@ -419,6 +423,7 @@ internal partial class BrowserWindow
     {
         var menu = Menu((FrameworkElement)sender);
         if (!Location.IsDashboard && !Location.IsServerHome) AddMenu(menu, "Pin current folder to Home…", PinCurrentToHome);
+        if (!Location.IsDashboard && !Location.IsServerHome) AddMenu(menu, "Upload files…", () => UploadFiles(sender, args));
         AddMenu(menu, "Settings and updates…", () => Dispatcher.BeginInvoke(new Action(ShowSettings)));
         AddMenu(menu, "New tab", () => NewTab(sender, args));
         AddMenu(menu, storage.Connected ? "Manage server · " + storage.Account!.Username : "Connect server…", () => ConnectServer(sender, args));

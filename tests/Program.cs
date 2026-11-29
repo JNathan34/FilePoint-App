@@ -29,6 +29,11 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
+            if (args.Length == 2 && args[0] == "--icons-only")
+            {
+                var iconApp = new Application(); UiTheme.Load(iconApp);
+                WebControlTests.Run(args[1]); WebAppearanceTests.Run(); IconTests.Run(null); return 0;
+            }
             if (args.Contains("--home-preview"))
             {
                 var previewApp = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose }; UiTheme.Load(previewApp);
@@ -118,12 +123,28 @@ internal static class Program
         original = Path.Combine(source, "renamed.txt");
         Check(File.Exists(original), "Rename local file");
 
+        string moveFrom = Path.Combine(root, "move-from"), moveTo = Path.Combine(root, "move-to");
+        Directory.CreateDirectory(moveFrom); Directory.CreateDirectory(moveTo);
+        string moving = Path.Combine(moveFrom, "move.txt"); File.WriteAllText(moving, "Keep my contents");
+        storage.Move([moving], new(moveTo), CancellationToken.None);
+        Check(!File.Exists(moving) && File.ReadAllText(Path.Combine(moveTo, "move.txt")) == "Keep my contents", "Cut/Paste atomically moves the file and retains its content");
+        File.WriteAllText(moving, "Retain the source on collision");
+        Throws<IOException>(() => storage.Move([moving], new(moveTo), CancellationToken.None), "Move refuses an existing destination");
+        Check(File.ReadAllText(moving) == "Retain the source on collision" && File.ReadAllText(Path.Combine(moveTo, "move.txt")) == "Keep my contents", "Failed move preserves both files");
+        string movingFolder = Path.Combine(moveFrom, "folder"); Directory.CreateDirectory(movingFolder);
+        Directory.CreateDirectory(Path.Combine(movingFolder, "child"));
+        Throws<IOException>(() => storage.Move([movingFolder], new(Path.Combine(movingFolder, "child")), CancellationToken.None), "Move refuses a folder inside itself");
+        storage.Move([movingFolder], new(moveTo), CancellationToken.None);
+        Check(Directory.Exists(Path.Combine(moveTo, "folder", "child")), "Cut/Paste atomically moves directory trees");
+
         var handler = new ServerFixture();
         var api = new FilePointApi(new Uri("https://filepoint.example"), handler);
         Check(api.Login("user", "secret", "") == "test.header.signature", "Server sign-in");
         var account = api.GetAccount();
         storage.Connect(api, account, "filepoint.example");
         var server = new BrowserLocation(null, "Test source");
+        Check(storage.WebLink(new(null, "Test source", "/A + B/文.txt")).AbsoluteUri == "https://filepoint.example/files/Test%20source/A%20%2B%20B/%E6%96%87.txt", "Share link escapes source and path and contains no login credentials");
+        Throws<IOException>(() => storage.Move([moving], server, CancellationToken.None), "Cross-source Cut/Paste retains its source rather than copying and deleting");
         Check(storage.Enumerate(new(Local: null), false, CancellationToken.None).Single().Name == "Test source", "Scoped source listing");
         Check(storage.Enumerate(server, false, CancellationToken.None).Single().Name == "remote.txt", "Remote listing");
         var reports = new InlineProgress(_ => { });
@@ -180,6 +201,7 @@ internal static class Program
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         UiTheme.Load(app);
         WebAppearanceTests.Run();
+        WebControlTests.Run();
         int iconSnapshot = Array.IndexOf(args, "--render");
         IconTests.Run(iconSnapshot >= 0 ? Path.ChangeExtension(args[iconSnapshot + 1], ".icons.png") : null);
         using var storage = new BrowserStorage(Path.Combine(root, "storage-icon-cache"));
@@ -190,6 +212,7 @@ internal static class Program
             try
             {
                 await GlassBackdropTests.Run(window);
+                WebControlTests.Controls(window);
                 SessionTests.Run(root);
                 await SessionTests.Reconnect(window, root);
                 await ServerSignInTests.WorkerArtwork();

@@ -2,4 +2,6 @@
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup><ProjectReference Include="..\src\FilePoint.Desktop\FilePoint.Desktop.csproj" /></ItemGroup>
   <ItemGroup><None Update="web-icon-samples.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Update="web-control-metrics.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Update="web-controls-reference.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

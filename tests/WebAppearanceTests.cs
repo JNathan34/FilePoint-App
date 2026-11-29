@@ -39,7 +39,7 @@ internal static class WebAppearanceTests
         var asset = BrowserIcons.Place("hard_drive"); home.Source = asset;
         Require(ReferenceEquals(home.Source, asset), "Custom drive and folder artwork retains its native slot size");
         home.Source = symbol; home.EmSize = 32;
-        Require(InkWidth(WebGlass.Render(home, 40, 40)) is >= 25 and <= 28, "Resizing recalculates symbol scale from the original artwork");
+        Require(InkWidth(WebGlass.Render(home, 40, 40)) is >= 26 and <= 29, "Resizing recalculates symbol scale from the original artwork");
         Console.WriteLine("Passed web 5% Gaussian blur, 145% saturation, edge colours and visible Home/sidebar icon dimensions.");
     }
 

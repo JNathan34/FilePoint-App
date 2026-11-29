@@ -6,6 +6,25 @@
         Background="Transparent" Foreground="{StaticResource TextBrush}" WindowStartupLocation="CenterScreen"
         FontFamily="pack://application:,,,/FilePoint.Desktop;component/Assets/#Roboto" FontSize="16" UseLayoutRounding="True" PreviewKeyDown="WindowKeyDown">
     <Window.Resources>
+        <!-- Exact client.js command and navigation target metrics. -->
+        <Style x:Key="WebCommandButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Width" Value="36" /><Setter Property="Height" Value="36" />
+            <Setter Property="MinWidth" Value="36" /><Setter Property="Padding" Value="0" />
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Frame" CornerRadius="5" Background="{TemplateBinding Background}" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource HoverBrush}" /></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource SelectedBrush}" /></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.34" /></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="WebTextCommand" TargetType="Button" BasedOn="{StaticResource WebCommandButton}">
+            <Setter Property="Width" Value="Auto" /><Setter Property="Padding" Value="9,0" />
+            <Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="Normal" />
+        </Style>
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#500E171E" /><Setter Property="Foreground" Value="{StaticResource TextBrush}" />
             <Setter Property="Padding" Value="14,12" /><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" />
@@ -51,7 +70,7 @@
             <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter.Value></Setter>
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TreeViewItem">
                 <Grid>
-                    <Grid.RowDefinitions><RowDefinition Height="32" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="28" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Border x:Name="Row" Grid.Row="0" CornerRadius="5" Margin="0,1,5,1"
                             Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
                         <Grid>
@@ -59,7 +78,7 @@
                             <ToggleButton x:Name="Expander" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
                                           Focusable="False" Background="Transparent" BorderThickness="0">
                                 <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="Transparent"><Path x:Name="Chevron" Data="M5,3 L10,8 5,13" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.7" Width="15" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" /></Border>
+                                    <Border Background="Transparent"><local:IconImage x:Name="Chevron" Symbol="chevron_right" Width="21.6" Height="21.6" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" /></Border>
                                     <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Chevron" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90" /></Setter.Value></Setter></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
                             </ToggleButton>
                             <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" Margin="3,0,5,0" />
@@ -98,10 +117,10 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition x:Name="SearchColumn" Width="290" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,12,0">
-                        <Button x:Name="BackButton"  Style="{StaticResource IconButton}" Width="38" Height="38" Click="GoBack" ToolTip="Back (Alt+Left)" AutomationProperties.Name="Back" ><local:IconImage Symbol="arrow_back" /></Button>
-                        <Button x:Name="ForwardButton"  Style="{StaticResource IconButton}" Width="38" Height="38" Margin="5,0" Click="GoForward" ToolTip="Forward (Alt+Right)" AutomationProperties.Name="Forward" ><local:IconImage Symbol="arrow_forward" /></Button>
-                        <Button  Style="{StaticResource IconButton}" Width="38" Height="38" Click="GoUp" ToolTip="Parent folder (Alt+Up)" AutomationProperties.Name="Parent folder" ><local:IconImage Symbol="arrow_upward" /></Button>
-                        <Button  Style="{StaticResource IconButton}" Width="38" Height="38" Margin="5,0,0,0" Click="Refresh" ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh" ><local:IconImage Symbol="refresh" /></Button>
+                        <Button x:Name="BackButton" Style="{StaticResource WebCommandButton}" Margin="0,0,6,0" Click="GoBack" ToolTip="Back (Alt+Left)" AutomationProperties.Name="Back"><local:IconImage Symbol="arrow_back" Width="17.92" Height="17.92" /></Button>
+                        <Button x:Name="ForwardButton" Style="{StaticResource WebCommandButton}" Margin="0,0,6,0" Click="GoForward" ToolTip="Forward (Alt+Right)" AutomationProperties.Name="Forward"><local:IconImage Symbol="arrow_forward" Width="17.92" Height="17.92" /></Button>
+                        <Button x:Name="UpButton" Style="{StaticResource WebCommandButton}" Margin="0,0,6,0" Click="GoUp" ToolTip="Parent folder (Alt+Up)" AutomationProperties.Name="Parent folder"><local:IconImage Symbol="arrow_upward" Width="17.92" Height="17.92" /></Button>
+                        <Button x:Name="RefreshButton" Style="{StaticResource WebCommandButton}" Margin="0,0,0,0" Click="Refresh" ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh"><local:IconImage Symbol="refresh" Width="17.92" Height="17.92" /></Button>
                     </StackPanel>
                     <Border x:Name="AddressSurface" Grid.Column="1" Margin="0,9,10,9" Background="{DynamicResource FieldBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" MouseLeftButtonDown="AddressSurfaceMouseDown" SizeChanged="AddressSurfaceSizeChanged">
                         <Grid>
@@ -115,7 +134,7 @@
                     </StackPanel>
                     <Grid Grid.Column="2" Margin="0,9,12,9">
                         <TextBox x:Name="SearchBox" MinHeight="40" FontSize="16" Padding="34,0,30,0" TextChanged="SearchChanged" AutomationProperties.Name="Search this folder" />
-                        <local:IconImage Symbol="search" Width="18" Height="18" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <local:IconImage Symbol="search" Width="16.8" Height="16.8" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
                         <TextBlock x:Name="SearchPlaceholder" Text="Search Home" Margin="35,0,30,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                         <Button Width="25" Height="28" FontSize="10" HorizontalAlignment="Right" Margin="0,0,4,0" Click="ClearSearch" ToolTip="Clear search">
                             <Button.Style><Style TargetType="Button" BasedOn="{StaticResource IconButton}"><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Button.Style><local:IconImage Symbol="close" Width="14" Height="14" />
@@ -124,18 +143,20 @@
                 </Grid>
             </local:GlassBorder>
             <local:GlassBorder Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" Backdrop="{DynamicResource GlassWallpaper}">
-                <DockPanel Margin="12,3" LastChildFill="False">
-                    <Button x:Name="NewButton" Style="{StaticResource ToolbarButton}" Click="NewMenu" ToolTip="New" AutomationProperties.Name="New"><StackPanel Orientation="Horizontal"><local:IconImage Symbol="add" Margin="0,0,7,0" /><TextBlock Text="New" /><local:IconImage Symbol="expand_more" Width="14" Height="14" Margin="5,0,0,0" /></StackPanel></Button>
-                    <Border Width="1" Height="22" Margin="8,0" Background="{StaticResource DividerBrush}" />
-                    <Button x:Name="CopyButton"  Style="{StaticResource IconButton}" Margin="2,0" Click="CopySelected" ToolTip="Copy (Ctrl+C)" AutomationProperties.Name="Copy" ><local:IconImage Symbol="content_copy" /></Button>
-                    <Button x:Name="PasteButton"  Style="{StaticResource IconButton}" Margin="2,0" Click="Paste" ToolTip="Paste (Ctrl+V)" AutomationProperties.Name="Paste" ><local:IconImage Symbol="content_paste" /></Button>
-                    <Button x:Name="RenameButton"  Style="{StaticResource IconButton}" Margin="2,0" Click="RenameSelected" ToolTip="Rename (F2)" AutomationProperties.Name="Rename" ><local:IconImage Symbol="drive_file_rename_outline" /></Button>
-                    <Button x:Name="UploadButton"  Style="{StaticResource IconButton}" Margin="2,0" Click="UploadFiles" ToolTip="Upload files" AutomationProperties.Name="Upload files" ><local:IconImage Symbol="upload" /></Button>
-                    <Button x:Name="DeleteButton"  Style="{StaticResource IconButton}" Margin="2,0" Click="DeleteSelected" ToolTip="Delete" AutomationProperties.Name="Delete" ><local:IconImage Symbol="delete" /></Button>
-                    <Border Width="1" Height="22" Margin="8,0" Background="{StaticResource DividerBrush}" />
-                    <Button Style="{StaticResource ToolbarButton}" Click="SortMenu" AutomationProperties.Name="Sort"><StackPanel Orientation="Horizontal"><local:IconImage Symbol="sort" Margin="0,0,6,0" /><TextBlock Text="Sort" /><local:IconImage Symbol="expand_more" Width="14" Height="14" Margin="5,0,0,0" /></StackPanel></Button>
-                    <Button Style="{StaticResource ToolbarButton}" Click="ViewMenu" AutomationProperties.Name="View"><StackPanel Orientation="Horizontal"><local:IconImage Symbol="view_list" Margin="0,0,6,0" /><TextBlock Text="View" /><local:IconImage Symbol="expand_more" Width="14" Height="14" Margin="5,0,0,0" /></StackPanel></Button>
-                    <Button x:Name="ConnectionButton"  Style="{StaticResource IconButton}" Margin="6,0" Click="MoreMenu" ToolTip="More options" AutomationProperties.Name="More options" ><local:IconImage Symbol="more_horiz" /></Button>
+                <DockPanel x:Name="CommandBar" Margin="12,7" LastChildFill="False">
+                    <Button x:Name="NewButton" Style="{StaticResource WebTextCommand}" Click="NewMenu" AutomationProperties.Name="New"><StackPanel Orientation="Horizontal"><local:IconImage Symbol="add" Margin="0,0,6.08,0" /><TextBlock Text="New" VerticalAlignment="Center" /><local:IconImage Symbol="keyboard_arrow_down" Width="16" Height="16" Margin="3.2,0,0,0" /></StackPanel></Button>
+                    <Border Width="1" Height="24.8" Margin="6.08,0" Background="{StaticResource DividerBrush}" />
+                    <Button x:Name="CutButton" Style="{StaticResource WebCommandButton}" Click="CutSelected" ToolTip="Cut" AutomationProperties.Name="Cut"><local:IconImage Symbol="content_cut" /></Button>
+                    <Button x:Name="CopyButton" Style="{StaticResource WebCommandButton}" Click="CopySelected" ToolTip="Copy" AutomationProperties.Name="Copy"><local:IconImage Symbol="content_copy" Outlined="True" /></Button>
+                    <Button x:Name="PasteButton" Style="{StaticResource WebCommandButton}" Click="Paste" ToolTip="Paste" AutomationProperties.Name="Paste"><local:IconImage Symbol="content_paste" /></Button>
+                    <Border Width="1" Height="24.8" Margin="6.08,0" Background="{StaticResource DividerBrush}" />
+                    <Button x:Name="RenameButton" Style="{StaticResource WebCommandButton}" Click="RenameSelected" ToolTip="Rename" AutomationProperties.Name="Rename"><local:IconImage Symbol="drive_file_rename_outline" /></Button>
+                    <Button x:Name="ShareButton" Style="{StaticResource WebCommandButton}" Click="ShareSelected" ToolTip="Share" AutomationProperties.Name="Share"><local:IconImage Symbol="ios_share" /></Button>
+                    <Button x:Name="DeleteButton" Style="{StaticResource WebCommandButton}" Click="DeleteSelected" ToolTip="Delete" AutomationProperties.Name="Delete"><local:IconImage Symbol="delete" /></Button>
+                    <Border Width="1" Height="24.8" Margin="6.08,0" Background="{StaticResource DividerBrush}" />
+                    <Button x:Name="SortButton" Style="{StaticResource WebTextCommand}" Click="SortMenu" AutomationProperties.Name="Sort"><StackPanel Orientation="Horizontal"><local:IconImage Symbol="swap_vert" Margin="0,0,6.08,0" /><TextBlock Text="Sort" VerticalAlignment="Center" /><local:IconImage Symbol="keyboard_arrow_down" Width="16" Height="16" Margin="3.2,0,0,0" /></StackPanel></Button>
+                    <Button x:Name="ViewButton" Style="{StaticResource WebTextCommand}" Click="ViewMenu" AutomationProperties.Name="View"><StackPanel Orientation="Horizontal"><local:IconImage x:Name="ViewIcon" Symbol="grid_view" Margin="0,0,6.08,0" /><TextBlock Text="View" VerticalAlignment="Center" /><local:IconImage Symbol="keyboard_arrow_down" Width="16" Height="16" Margin="3.2,0,0,0" /></StackPanel></Button>
+                    <Button x:Name="ConnectionButton" Style="{StaticResource WebCommandButton}" Click="MoreMenu" ToolTip="More options" AutomationProperties.Name="More options"><local:IconImage Symbol="more_horiz" /></Button>
                 </DockPanel>
             </local:GlassBorder>
             <Grid x:Name="ContentGrid" Grid.Row="3">
@@ -144,9 +165,9 @@
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Height="68" Margin="15,0,15,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="42" /><ColumnDefinition Width="*" /><ColumnDefinition Width="32" /></Grid.ColumnDefinitions>
-                            <Button x:Name="HomeButton"  Style="{StaticResource IconButton}" FontSize="19" Click="GoHome" ToolTip="Home" AutomationProperties.Name="Home" ><local:IconImage Symbol="home" /></Button>
+                            <Button x:Name="HomeButton"  Style="{StaticResource IconButton}" FontSize="19" Click="GoHome" ToolTip="Home" AutomationProperties.Name="Home" ><local:IconImage Symbol="home" Width="24" Height="24" /></Button>
                             <TextBlock Grid.Column="1" Text="Navigation" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                            <Button Grid.Column="2"  Style="{StaticResource IconButton}" Click="PinNavigationFolder" ToolTip="Add a folder to Navigation" AutomationProperties.Name="Add a folder to Navigation" ><local:IconImage Symbol="edit" /></Button>
+                            <Button Grid.Column="2"  Style="{StaticResource IconButton}" Click="PinNavigationFolder" ToolTip="Add a folder to Navigation" AutomationProperties.Name="Add a folder to Navigation" ><local:IconImage Symbol="edit" Width="24" Height="24" /></Button>
                         </Grid>
             <Border DockPanel.Dock="Bottom" Background="{DynamicResource StatusBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Padding="20,5">
                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

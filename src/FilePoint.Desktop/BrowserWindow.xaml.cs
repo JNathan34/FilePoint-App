@@ -333,16 +333,20 @@ internal partial class BrowserWindow : Window
         finally { if (preview == cancellation) preview = null; }
     }
 
-    private void CopySelected(object sender, RoutedEventArgs args)
+    private void CopySelected(object sender, RoutedEventArgs args) => SetClipboard(false);
+    private void CutSelected(object sender, RoutedEventArgs args) => SetClipboard(true);
+    private const string ClipboardMoveFormat = "FilePoint.Desktop.Move";
+    private void SetClipboard(bool move)
     {
         var paths = FilesGrid.SelectedItems.Cast<BrowserEntry>().Select(item => item.Path).ToArray();
         if (paths.Length == 0) return;
         try
         {
             var data = new DataObject(); data.SetData(ClipboardFormat, paths);
+            if (move) { data.SetData(ClipboardMoveFormat, Guid.NewGuid().ToString("N")); data.SetData("Preferred DropEffect", new MemoryStream([2, 0, 0, 0])); }
             if (paths.All(path => !path.StartsWith("filepoint:", StringComparison.OrdinalIgnoreCase))) data.SetData(DataFormats.FileDrop, paths);
             Clipboard.SetDataObject(data, true);
-            SetStatus($"{paths.Length} items copied. Open a destination and select Paste.");
+            SetStatus($"{paths.Length} items {(move ? "cut" : "copied")}. Open a destination and select Paste.");
         }
         catch (Exception error) { SetStatus(error.Message, true); }
     }
@@ -354,7 +358,17 @@ internal partial class BrowserWindow : Window
         {
             var data = Clipboard.GetDataObject();
             string[]? paths = data?.GetData(ClipboardFormat) as string[] ?? data?.GetData(DataFormats.FileDrop) as string[];
-            if (paths is { Length: > 0 }) await Transfer(paths);
+            if (paths is { Length: > 0 })
+            {
+                string? move = data?.GetData(ClipboardMoveFormat) as string;
+                if (move is null) await Transfer(paths);
+                else
+                {
+                    var destination = Location; bool moved = false;
+                    await RunOperation(token => { storage.Move(paths, destination, token); moved = true; return Task.CompletedTask; }, "Items moved.");
+                    if (moved && Clipboard.GetData(ClipboardMoveFormat) as string == move) Clipboard.Clear();
+                }
+            }
             else SetStatus("Copy files in FilePoint Desktop or Windows Explorer first.");
         }
         catch (Exception error) { SetStatus(error.Message, true); }
@@ -499,6 +513,7 @@ internal partial class BrowserWindow : Window
         else if (args.Key == Key.F2) RenameSelected(sender, args);
         else if (args.Key == Key.Delete) DeleteSelected(sender, args);
         else if (Keyboard.Modifiers == ModifierKeys.Control && args.Key == Key.C) CopySelected(sender, args);
+        else if (Keyboard.Modifiers == ModifierKeys.Control && args.Key == Key.X) CutSelected(sender, args);
         else if (Keyboard.Modifiers == ModifierKeys.Control && args.Key == Key.V) Paste(sender, args);
         else return;
         args.Handled = true;

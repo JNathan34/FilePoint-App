@@ -51,6 +51,9 @@ internal sealed class BrowserStorage : IDisposable
     internal string? Server { get; private set; }
     internal string? AccountIdentity { get; private set; }
     internal bool Connected => api is not null;
+    internal Uri WebLink(BrowserLocation location) => !location.IsLocal && !location.IsDashboard
+        ? new Uri(Api.ServerAddress, "files/" + Uri.EscapeDataString(location.Source ?? "Home") + "/" + string.Join('/', location.RemotePath.Trim('/').Split('/').Select(Uri.EscapeDataString)))
+        : throw new IOException("Choose a server item to copy a FilePoint link.");
     internal SavedConnection RenewSavedConnection(SavedConnection connection) => Api.RenewSavedConnection(connection);
 
     internal void Disconnect()
@@ -189,6 +192,49 @@ internal sealed class BrowserStorage : IDisposable
         {
             if (location.Parent?.IsServerHome != false) throw new IOException("Storage sources cannot be deleted here.");
             Api.Recycle(location.Source!, location.RemotePath);
+        }
+    }
+
+    internal void Move(string[] paths, BrowserLocation destination, CancellationToken cancellation)
+    {
+        if (destination.IsDashboard || destination.IsServerHome) throw new IOException("Open a destination folder first.");
+        var sources = paths.Distinct(StringComparer.OrdinalIgnoreCase).Select(BrowserLocation.Parse).ToArray();
+        var planned = new List<(BrowserLocation Source, BrowserLocation Target, bool Directory)>();
+        var names = Enumerate(destination, true, cancellation).Select(item => item.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var source in sources)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            if (source.IsDashboard || source.IsServerHome || source.Parent is null || source.Parent.IsServerHome)
+                throw new IOException("Storage roots cannot be moved.");
+            if (source.IsLocal != destination.IsLocal || (!source.IsLocal && source.Source != destination.Source))
+                throw new IOException("Use Copy and Paste between different storage sources. Cut and Paste moves within one source.");
+            var target = destination.Child(source.Name);
+            if (source.Address.Equals(target.Address, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!names.Add(source.Name)) throw new IOException($"{source.Name} already exists. Nothing will be overwritten.");
+            bool directory;
+            if (source.IsLocal)
+            {
+                if (!Path.GetPathRoot(source.Local!)!.Equals(Path.GetPathRoot(target.Local!), StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Use Copy and Paste between different drives.");
+                directory = Directory.Exists(source.Local!);
+                if (!directory && !File.Exists(source.Local!)) throw new FileNotFoundException("The source item no longer exists.");
+                if (directory && BrowserFiles.Within(destination.Local!, source.Local!)) throw new IOException("A folder cannot be moved into itself.");
+            }
+            else
+            {
+                if ((destination.RemotePath.TrimEnd('/') + "/").StartsWith(source.RemotePath.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("A folder cannot be moved into itself.");
+                directory = false;
+            }
+            planned.Add((source, target, directory));
+        }
+        // Use native renames, never copy-then-delete. A failed move retains its source.
+        foreach (var (source, target, directory) in planned)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            if (!source.IsLocal) Api.Rename(source.Source!, source.RemotePath, target.RemotePath, false);
+            else if (directory) Directory.Move(source.Local!, target.Local!);
+            else File.Move(source.Local!, target.Local!, false);
         }
     }
 
