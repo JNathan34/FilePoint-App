@@ -25,10 +25,19 @@ internal static class SidebarTests
         {
             window.Show();
             var sidebar = (TreeView)window.FindName("Sidebar");
-            await Until(() => sidebar.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item) == "Server drive"));
+            Require(sidebar.Items.Count == 2, "Only This PC and FilePoint server are top-level sections");
+            var computer = (TreeViewItem)sidebar.Items[0];
+            var server = (TreeViewItem)sidebar.Items[1];
+            Require(AutomationProperties.GetName(computer) == "This PC" && AutomationProperties.GetName(server) == "FilePoint server", "Local and server sections have clear names");
+            Require(computer.Items.Count > 0 && server.Items.Count > 0, "Both sections contain expandable children");
+            await Until(() => server.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item) == "Documents"));
+            Require(server.Items.OfType<TreeViewItem>().Count(item => AutomationProperties.GetName(item) == "Server drive") == 1, "Home shortcuts and explicit scopes do not duplicate a server drive");
             Require(sidebar.Items.OfType<TreeViewItem>().All(item => AutomationProperties.GetName(item) != "Home"), "No redundant Home folder in Navigation");
             Require(((Button)window.FindName("HomeButton")).IsVisible, "Top-left Home button remains available");
-            var drive = sidebar.Items.OfType<TreeViewItem>().Single(item => AutomationProperties.GetName(item) == "Server drive");
+            var drive = server.Items.OfType<TreeViewItem>().Single(item => AutomationProperties.GetName(item) == "Server drive");
+            computer.IsExpanded = false; server.IsExpanded = false; window.UpdateLayout();
+            Require(!computer.IsExpanded && !server.IsExpanded, "Both main sections collapse independently");
+            server.IsExpanded = true;
             await Until(() => Descendants(drive).OfType<Image>().Any(image => ReferenceEquals(image.ReadLocalValue(Image.SourceProperty), BrowserIcons.ContentSymbol("hard_drive"))));
             drive.IsExpanded = true;
             await Until(() => drive.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item) == "Nested"));
@@ -54,7 +63,7 @@ internal static class SidebarTests
             }
         }
         finally { window.Close(); }
-        Console.WriteLine("Passed direct server navigation, retained Home button and stable nested-row geometry at 720/1180px.");
+        Console.WriteLine("Passed grouped local/server navigation, independent expansion, retained Home button and stable nested-row geometry at 720/1180px.");
     }
 
     private static async Task Until(Func<bool> condition)

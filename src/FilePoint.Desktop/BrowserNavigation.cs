@@ -20,6 +20,7 @@ internal partial class BrowserWindow
     private readonly CancellationTokenSource navigationCancellation = new();
     private CancellationTokenSource? artworkLoading;
     private readonly List<NavigationNode> navigationRoots = [];
+    private NavigationNode? serverSection;
     private readonly DesktopAppearance appearance;
     private int navigationGeneration;
     private bool compactRows;
@@ -58,17 +59,13 @@ internal partial class BrowserWindow
     private void BuildNavigationTree()
     {
         int generation = ++navigationGeneration;
+        var expandedSections = Sidebar.Items.OfType<NavigationNode>().ToDictionary(node => AutomationProperties.GetName(node), node => node.IsExpanded);
         updatingSidebar = true;
         try
         {
             navigationRoots.Clear(); Sidebar.Items.Clear();
-            if (storage.Connected)
-                foreach (var scope in storage.Account!.Scopes.Where(scope => !scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)))
-                {
-                    var node = MakeNode(scope.Name, new(null, scope.Name), "folder");
-                    navigationRoots.Add(node); Sidebar.Items.Add(node);
-                }
-            var computer = new NavigationNode("This PC", BrowserLocation.DesktopHome, "computer") { ChildrenLoaded = true, IsExpanded = true };
+            serverSection = null;
+            var computer = new NavigationNode("This PC", BrowserLocation.DesktopHome, "computer") { ChildrenLoaded = true, IsExpanded = expandedSections.GetValueOrDefault("This PC", true) };
             computer.SetHeader(); computer.Style = (Style)FindResource(typeof(TreeViewItem)); Sidebar.Items.Add(computer);
             AddLocal("Your files", Home, "person");
             AddLocal("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "article");
@@ -80,10 +77,18 @@ internal partial class BrowserWindow
                 try { AddLocal(new BrowserLocation(path).Name, Path.GetFullPath(path), "folder"); }
                 catch (Exception error) when (error is ArgumentException or IOException) { }
             }
-            if (!storage.Connected)
+            serverSection = new NavigationNode("FilePoint server", storage.Connected ? new BrowserLocation(null) : null, "cloud") { ChildrenLoaded = true, IsExpanded = expandedSections.GetValueOrDefault("FilePoint server", true) };
+            serverSection.SetHeader(); serverSection.Style = (Style)FindResource(typeof(TreeViewItem)); Sidebar.Items.Add(serverSection);
+            if (storage.Connected)
+                foreach (var scope in storage.Account!.Scopes.Where(scope => !scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var node = MakeNode(scope.Name, new(null, scope.Name), "folder");
+                    navigationRoots.Add(node); serverSection.Items.Add(node);
+                }
+            else
             {
                 var connect = new NavigationNode("Connect FilePoint server", null, "cloud") { ChildrenLoaded = true };
-                connect.SetHeader(); connect.Style = (Style)FindResource(typeof(TreeViewItem)); Sidebar.Items.Add(connect);
+                connect.SetHeader(); connect.Style = (Style)FindResource(typeof(TreeViewItem)); serverSection.Items.Add(connect);
                 connect.Selected += (_, _) => { if (!updatingSidebar) ConnectServer(connect, new RoutedEventArgs()); };
             }
             void AddLocal(string name, string path, string symbol)
@@ -112,9 +117,9 @@ internal partial class BrowserWindow
                 int index = 0;
                 foreach (var folder in folders)
                 {
-                    if (Sidebar.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item).Equals(folder.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (serverSection is null || serverSection.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item).Equals(folder.Name, StringComparison.OrdinalIgnoreCase))) continue;
                     var node = MakeNode(folder.Name, BrowserLocation.Parse(folder.Path));
-                    navigationRoots.Add(node); Sidebar.Items.Insert(index++, node);
+                    navigationRoots.Add(node); serverSection.Items.Insert(index++, node);
                 }
             }
             finally { updatingSidebar = previous; }
@@ -231,7 +236,12 @@ internal partial class BrowserWindow
             }
             if (closed || Tabs.SelectedItem is null || Location != location) return;
             updatingSidebar = true;
-            try { node.IsSelected = true; }
+            try
+            {
+                for (var parent = ItemsControl.ItemsControlFromItemContainer(node) as NavigationNode; parent is not null; parent = ItemsControl.ItemsControlFromItemContainer(parent) as NavigationNode)
+                    parent.IsExpanded = true;
+                node.IsSelected = true;
+            }
             finally { updatingSidebar = false; }
         }
         catch (OperationCanceledException) { }
@@ -240,7 +250,7 @@ internal partial class BrowserWindow
     private void RefreshCurrentTreeChildren(BrowserLocation location, IEnumerable<BrowserEntry> folders)
     {
         foreach (var node in AllNodes())
-            if (node.Location == location && node.ChildrenLoaded) { ReplaceChildren(node, folders); break; }
+            if (node != serverSection && node.Location == location && node.ChildrenLoaded) { ReplaceChildren(node, folders); break; }
     }
 
     private IEnumerable<NavigationNode> AllNodes()
@@ -294,8 +304,9 @@ internal partial class BrowserWindow
     {
         FilesGrid.Columns[1].Visibility = FilesGrid.ActualWidth < 610 ? Visibility.Collapsed : Visibility.Visible;
         FilesGrid.Columns[2].Visibility = FilesGrid.ActualWidth < 460 ? Visibility.Collapsed : Visibility.Visible;
-        double metadata = FilesGrid.Columns.Skip(1).Where(column => column.Visibility == Visibility.Visible).Sum(column => column.Width.Value);
-        FilesGrid.Columns[0].Width = new DataGridLength(Math.Max(120, FilesGrid.ActualWidth - metadata - 32));
+        // Let the grid account for its actual scrollbar and resized columns.
+        // A guessed pixel width left a blank header cell and drifted from the rows.
+        FilesGrid.Columns[0].Width = new DataGridLength(1, DataGridLengthUnitType.Star);
     }
 
     private void UpdateTabsVisibility()

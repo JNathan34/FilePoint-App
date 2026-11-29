@@ -241,8 +241,23 @@ internal static class Program
                     Check(grid.ActualWidth > 450, $"File list remains beside the sidebar at {width}px");
                     Check(Descendants(grid).OfType<ScrollViewer>().First().ComputedHorizontalScrollBarVisibility != Visibility.Visible,
                         $"File list fits without horizontal scrolling at {width}px");
+                    var headers = Descendants(grid).OfType<System.Windows.Controls.Primitives.DataGridColumnHeader>().Where(header => header.Column is { Visibility: Visibility.Visible }).ToArray();
+                    var row = (DataGridRow)grid.ItemContainerGenerator.ContainerFromIndex(0);
+                    var cells = Descendants(row).OfType<DataGridCell>().ToArray();
+                    foreach (var header in headers)
+                    {
+                        var cell = cells.Single(cell => cell.Column == header.Column);
+                        Check(Math.Abs(header.TranslatePoint(new Point(), grid).X - cell.TranslatePoint(new Point(), grid).X) <= 1,
+                            $"Header and row column align at {width}px");
+                    }
+                    var firstCell = cells[0];
+                    var beforeSelection = firstCell.TranslatePoint(new Point(), grid);
+                    row.IsSelected = true; window.UpdateLayout();
+                    Check(firstCell.TranslatePoint(new Point(), grid) == beforeSelection, "Selecting a row does not shift its columns");
+                    row.IsSelected = false;
                 }
                 window.Width = 1180;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 grid.SelectedIndex = 42;
                 var preview = (System.Windows.Controls.ColumnDefinition)window.FindName("PreviewColumn");
                 preview.Width = new GridLength(270);
