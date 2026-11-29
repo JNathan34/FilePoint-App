@@ -4,6 +4,7 @@
     <SolidColorBrush x:Key="WindowBrush" Color="#EE1B242B" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#AD0E171E" />
     <SolidColorBrush x:Key="ContentBrush" Color="#760E171E" />
+    <SolidColorBrush x:Key="HomeCardBrush" Color="#6E0A1219" />
     <SolidColorBrush x:Key="FieldBrush" Color="#26FFFFFF" />
     <SolidColorBrush x:Key="FocusedFieldBrush" Color="#342D414E" />
     <SolidColorBrush x:Key="BorderBrush" Color="#38FFFFFF" />

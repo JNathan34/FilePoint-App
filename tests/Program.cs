@@ -179,6 +179,7 @@ internal static class Program
         for (int i = 0; i < 10000; i++) File.WriteAllText(Path.Combine(folder, $"file-{i:D5}.txt"), "Preview content");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         UiTheme.Load(app);
+        WebAppearanceTests.Run();
         int iconSnapshot = Array.IndexOf(args, "--render");
         IconTests.Run(iconSnapshot >= 0 ? Path.ChangeExtension(args[iconSnapshot + 1], ".icons.png") : null);
         using var storage = new BrowserStorage(Path.Combine(root, "storage-icon-cache"));
@@ -308,6 +309,8 @@ internal static class Program
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     Check(((SolidColorBrush)window.FindResource("ContentBrush")).Color.A == 255, "Transparency can be turned off without changing the layout");
                     Check(window.Resources["GlassWallpaper"] is null, "Opaque appearance removes the glass backdrop");
+                    Check(window.Resources["HomeGlassWallpaper"] is null && ((SolidColorBrush)window.FindResource("HomeCardBrush")).Color.A == 255,
+                        "Turning transparency off also removes Home card glass");
                     Check(File.Exists(Path.Combine(root, "appearance.json")), "Appearance preferences save to the configured local file");
                     more.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     more.ContextMenu.Items.OfType<MenuItem>().Single(item => item.Header.ToString() == "Transparency effects").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));

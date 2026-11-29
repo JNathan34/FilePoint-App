@@ -35,6 +35,8 @@ internal partial class BrowserWindow : Window
     private bool updatingSidebar;
     public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(BrowserWindow));
     public bool IsCompact { get => (bool)GetValue(IsCompactProperty); private set => SetValue(IsCompactProperty, value); }
+    public static readonly DependencyProperty ContentIconEmSizeProperty = DependencyProperty.Register(nameof(ContentIconEmSize), typeof(double), typeof(BrowserWindow), new PropertyMetadata(47.2));
+    public double ContentIconEmSize { get => (double)GetValue(ContentIconEmSizeProperty); private set => SetValue(ContentIconEmSizeProperty, value); }
     private string sortMember = "Name";
     private ListSortDirection sortDirection;
     private TabState Current => (TabState)((TabItem)Tabs.SelectedItem).Tag;

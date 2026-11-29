@@ -79,16 +79,15 @@
         <Style x:Key="HomeCard" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="12,12" />
             <Setter Property="Margin" Value="0,0,16,16" /><Setter Property="MinHeight" Value="84" />
-            <Setter Property="Background" Value="#6E0A1219" /><Setter Property="BorderBrush" Value="#33FFFFFF" /><Setter Property="BorderThickness" Value="3" />
+            <Setter Property="Background" Value="{DynamicResource HomeCardBrush}" /><Setter Property="BorderBrush" Value="#33FFFFFF" /><Setter Property="BorderThickness" Value="3" />
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-                <local:GlassBorder x:Name="Card" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" Backdrop="{DynamicResource GlassWallpaper}"><ContentPresenter /></local:GlassBorder>
+                <local:GlassBorder x:Name="Card" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" Backdrop="{DynamicResource HomeGlassWallpaper}"><ContentPresenter /></local:GlassBorder>
                 <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="#8A1C3F54" /><Setter TargetName="Card" Property="BorderBrush" Value="#922196F3" /></Trigger></ControlTemplate.Triggers>
             </ControlTemplate></Setter.Value></Setter>
         </Style>
     </Window.Resources>
     <Grid Background="#1B242B">
-        <Image x:Name="WallpaperImage" Stretch="UniformToFill" IsHitTestVisible="False" CacheMode="BitmapCache"><Image.Effect><BlurEffect x:Name="WallpaperBlur" Radius="0" RenderingBias="Performance" /></Image.Effect></Image>
-        <Border x:Name="WallpaperShade" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3803080C" Offset="0" /><GradientStop Color="#6B03080C" Offset="1" /></LinearGradientBrush></Border.Background></Border>
+        <Image x:Name="WallpaperImage" Stretch="Fill" IsHitTestVisible="False" />
         <Grid>
             <Grid.RowDefinitions><RowDefinition x:Name="TabsRow" Height="0" /><RowDefinition Height="60" /><RowDefinition Height="50" /><RowDefinition Height="*" /><RowDefinition Height="0" /></Grid.RowDefinitions>
             <DockPanel x:Name="TabsHost" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}" Margin="0" LastChildFill="True">
@@ -170,10 +169,10 @@
                         </ContextMenu></DataGrid.ContextMenu>
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="Name" SortMemberPath="Name" Width="*" MinWidth="120"><DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <DockPanel><Image Source="{Binding Artwork}" VerticalAlignment="Center"><Image.Style><Style TargetType="Image">
-                                    <Setter Property="Width" Value="32" /><Setter Property="Height" Value="32" /><Setter Property="Margin" Value="12,0,25,0" />
+                                <DockPanel><local:ContentIconImage Source="{Binding Artwork}" EmSize="{Binding ContentIconEmSize, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Center"><local:ContentIconImage.Style><Style TargetType="local:ContentIconImage">
+                                    <Setter Property="Width" Value="40" /><Setter Property="Height" Value="40" /><Setter Property="Margin" Value="8,0,21,0" />
                                     <Style.Triggers><DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True"><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /><Setter Property="Margin" Value="4,0,8,0" /></DataTrigger></Style.Triggers>
-                                </Style></Image.Style></Image><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DockPanel>
+                                </Style></local:ContentIconImage.Style></local:ContentIconImage><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" /></DockPanel>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                             <DataGridTextColumn Header="Last modified" Binding="{Binding Date}" SortMemberPath="Modified" Width="180" />
                             <DataGridTextColumn Header="Type" Binding="{Binding Kind}" SortMemberPath="Kind" Width="120" />

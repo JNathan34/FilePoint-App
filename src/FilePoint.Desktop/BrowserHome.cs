@@ -222,7 +222,7 @@ internal partial class BrowserWindow
     {
         var tile = homeTiles.GetValueOrDefault(item.Id);
         var panel = new DockPanel(); double size = homeLayout.CompactCards ? 30 : 40;
-        panel.Children.Add(new Image { Source = tile?.Artwork ?? item.Icon, Width = size, Height = size, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(new ContentIconImage { Source = tile?.Artwork ?? item.Icon, Width = size, Height = size, EmSize = homeLayout.CompactCards ? 32 : Math.Clamp(ActualWidth * .04, 32, 52.8), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = item.DisplayName, FontSize = homeLayout.CompactCards ? 14 : 16, TextTrimming = TextTrimming.CharacterEllipsis });
         if (homeLayout.ShowCapacity && tile?.Used is { } used)
@@ -342,6 +342,11 @@ internal partial class BrowserWindow
         if (Dashboard is null) return;
         double width = Math.Max(200, Dashboard.ActualWidth - 48);
         int columns = homeLayout.Columns == 0 ? width >= 1000 ? 3 : width >= 550 ? 2 : 1 : Math.Min(homeLayout.Columns, Math.Max(1, (int)(width / 220)));
-        foreach (var card in homeCards.Values) card.Width = Math.Max(180, width / columns - 18);
+        foreach (var card in homeCards.Values)
+        {
+            card.Width = Math.Max(180, width / columns - 18);
+            if (card.Content is DockPanel panel && panel.Children[0] is ContentIconImage icon)
+                icon.EmSize = homeLayout.CompactCards ? 32 : Math.Clamp(ActualWidth * .04, 32, 52.8);
+        }
     }
 }

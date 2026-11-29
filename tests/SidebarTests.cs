@@ -29,11 +29,11 @@ internal static class SidebarTests
             Require(sidebar.Items.OfType<TreeViewItem>().All(item => AutomationProperties.GetName(item) != "Home"), "No redundant Home folder in Navigation");
             Require(((Button)window.FindName("HomeButton")).IsVisible, "Top-left Home button remains available");
             var drive = sidebar.Items.OfType<TreeViewItem>().Single(item => AutomationProperties.GetName(item) == "Server drive");
-            await Until(() => Descendants(drive).OfType<Image>().Any(image => ReferenceEquals(image.Source, BrowserIcons.ContentSymbol("hard_drive"))));
+            await Until(() => Descendants(drive).OfType<Image>().Any(image => ReferenceEquals(image.ReadLocalValue(Image.SourceProperty), BrowserIcons.ContentSymbol("hard_drive"))));
             drive.IsExpanded = true;
             await Until(() => drive.Items.OfType<TreeViewItem>().Any(item => AutomationProperties.GetName(item) == "Nested"));
             var child = drive.Items.OfType<TreeViewItem>().Single(item => AutomationProperties.GetName(item) == "Nested");
-            await Until(() => Descendants(child).OfType<Image>().Any(image => ReferenceEquals(image.Source, BrowserIcons.ContentSymbol("person"))));
+            await Until(() => Descendants(child).OfType<Image>().Any(image => ReferenceEquals(image.ReadLocalValue(Image.SourceProperty), BrowserIcons.ContentSymbol("person"))));
             var scoped = await Task.Run(() => storage.FolderArtwork(new BrowserLocation(null), CancellationToken.None));
             Require(ReferenceEquals(scoped["Server drive"], BrowserIcons.ContentSymbol("hard_drive")), "Direct source and sidebar use the same server icon");
             Require(ReferenceEquals(scoped["Connected devices"], BrowserIcons.Place("device")), "Connected devices uses the web device artwork rather than a folder");

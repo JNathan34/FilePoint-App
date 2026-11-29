@@ -19,6 +19,7 @@ internal sealed record IconManifestFile(Dictionary<string, FileIconSpec> Extensi
 internal static class BrowserIcons
 {
     private static readonly ConcurrentDictionary<string, ImageSource> Cache = new();
+    private static readonly ConcurrentDictionary<ImageSource, bool> ContentSymbols = new();
     private static readonly string AssetsPath = Path.Combine(AppContext.BaseDirectory, "Assets");
     private static readonly Lazy<GlyphTypeface> ContentTypeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialSymbolsFilled.ttf"))));
     private static readonly Lazy<GlyphTypeface> Typeface = new(() => new GlyphTypeface(new Uri(Path.Combine(AssetsPath, "MaterialSymbolsOutlined.ttf"))));
@@ -34,7 +35,21 @@ internal static class BrowserIcons
 
     // Toolbar glyphs always use the bundled Material set. No OS private-use glyphs.
     internal static ImageSource Symbol(string name, string color = "#2196F3") => RenderSymbol(name, color, false);
-    internal static ImageSource ContentSymbol(string name, string color = "#2196F3") => RenderSymbol(name, color, true);
+    internal static ImageSource ContentSymbol(string name, string color = "#2196F3")
+    {
+        var image = RenderSymbol(name, color, true); ContentSymbols.TryAdd(image, true); return image;
+    }
+
+    internal static ImageSource FitSymbol(ImageSource source, double slot, double em)
+    {
+        if (!ContentSymbols.ContainsKey(source)) return source;
+        return Draw(slot, drawing =>
+        {
+            drawing.PushClip(new RectangleGeometry(new Rect(0, 0, slot, slot)));
+            drawing.DrawImage(source, new Rect((slot - em) / 2, (slot - em) / 2, em, em));
+            drawing.Pop();
+        });
+    }
     private static ImageSource RenderSymbol(string name, string color, bool content) => Cache.GetOrAdd("symbol:" + content + name + color, _ =>
     {
         var typeface = content ? ContentTypeface.Value : Typeface.Value;

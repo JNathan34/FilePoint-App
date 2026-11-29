@@ -30,7 +30,7 @@ internal partial class BrowserWindow
         internal BrowserLocation? Location { get; } = location;
         internal bool ChildrenLoaded { get; set; }
         internal bool Loading { get; set; }
-        internal Image Icon { get; } = new() { Width = 24, Height = 24, Margin = new Thickness(0, 0, 5, 0), Source = symbol == "folder" && location?.IsLocal == true ? BrowserIcons.Folder(location.Local!) : BrowserIcons.Place(symbol) };
+        internal ContentIconImage Icon { get; } = new() { Width = 24, Height = 24, EmSize = 21.44, Margin = new Thickness(0, 0, 5, 0), Source = symbol == "folder" && location?.IsLocal == true ? BrowserIcons.Folder(location.Local!) : BrowserIcons.Place(symbol) };
         internal void SetHeader()
         {
             var panel = new DockPanel();
@@ -282,6 +282,7 @@ internal partial class BrowserWindow
     private void UpdateExplorerLayout()
     {
         IsCompact = ActualWidth < 940;
+        ContentIconEmSize = IsCompact ? 28 : Math.Clamp(ActualWidth * .04, 32, 52.8);
         SidebarColumn.Width = new GridLength(IsCompact ? 224 : 320);
         SearchColumn.Width = new GridLength(IsCompact ? 190 : Math.Clamp(ActualWidth * .22, 224, 368));
         if (PreviewColumn.Width.Value > 0) PreviewColumn.Width = new GridLength(IsCompact ? 220 : 280);
@@ -481,24 +482,24 @@ internal partial class BrowserWindow
     private void ApplyAppearance()
     {
         bool glass = appearance.Transparency && !SystemParameters.HighContrast;
-        WallpaperBlur.Radius = 18 * appearance.BlurStrength;
         foreach (var pair in new[]
         {
             ("SurfaceBrush", glass ? "#70080F15" : "#1B242B"), ("ContentBrush", glass ? "#29070D12" : "#1B242B"),
-            ("SidebarBrush", glass ? "#70080F15" : "#111D25"), ("FieldBrush", glass ? "#26FFFFFF" : "#343F46"), ("StatusBrush", glass ? "#70080F15" : "#1B242B")
+            ("SidebarBrush", glass ? "#70080F15" : "#111D25"), ("FieldBrush", glass ? "#13FFFFFF" : "#343F46"), ("StatusBrush", glass ? "#70080F15" : "#1B242B"),
+            ("HomeCardBrush", glass ? "#6E0A1219" : "#1B242B")
         }) Resources[pair.Item1] = (Brush)new BrushConverter().ConvertFromString(pair.Item2)!;
-        WallpaperImage.Visibility = WallpaperShade.Visibility = appearance.Wallpaper && !SystemParameters.HighContrast ? Visibility.Visible : Visibility.Collapsed;
+        WallpaperImage.Visibility = appearance.Wallpaper && !SystemParameters.HighContrast ? Visibility.Visible : Visibility.Collapsed;
         if (!appearance.Wallpaper || SystemParameters.HighContrast) { RefreshGlassWallpaper(); return; }
         try
         {
             string path = appearance.CustomWallpaper ?? Path.Combine(AppContext.BaseDirectory, "Assets", "Wallpaper.jpg");
             using var stream = File.OpenRead(path);
             var image = new BitmapImage(); image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad; image.DecodePixelWidth = 1600; image.StreamSource = stream; image.EndInit(); image.Freeze();
-            WallpaperImage.Source = image;
+            wallpaperSource = image;
             RefreshGlassWallpaper();
         }
         catch (Exception error) when (error is IOException or NotSupportedException or UnauthorizedAccessException)
-        { WallpaperImage.Visibility = WallpaperShade.Visibility = Visibility.Collapsed; SetStatus("The background image couldn’t be opened."); }
+        { WallpaperImage.Visibility = Visibility.Collapsed; wallpaperSource = null; RefreshGlassWallpaper(); SetStatus("The background image couldn’t be opened."); }
     }
 }
 
@@ -508,7 +509,6 @@ internal sealed class DesktopAppearance
     public bool Wallpaper { get; set; } = true;
     public bool Transparency { get; set; } = true;
     public int BlurPercent { get; set; } = 5;
-    internal double BlurStrength => Math.Clamp(BlurPercent, 0, 100) / 100.0;
     public string? CustomWallpaper { get; set; }
     public List<string> PinnedFolders { get; set; } = [];
     private static string SettingsPath => Path.Combine(DesktopPaths.DataPath, "appearance.json");
