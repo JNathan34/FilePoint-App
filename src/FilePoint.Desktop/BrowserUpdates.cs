@@ -44,7 +44,7 @@ internal partial class BrowserWindow
 
     private void OpenSettings(object sender, RoutedEventArgs args) => ShowSettings();
 
-    private void ShowSettings()
+    private async void ShowSettings()
     {
         if (closed || showingUpdates) return;
         if (operation is not null) { SetStatus("Finish or cancel the transfer before updating FilePoint Desktop."); return; }
@@ -62,6 +62,8 @@ internal partial class BrowserWindow
         try
         {
             if (window.ShowDialog() != true || window.InstallerPath is not { } installer) return;
+            await RenewRememberedSession();
+            if (closed) return;
             UpdateInstall.Start(installer);
             Close();
         }

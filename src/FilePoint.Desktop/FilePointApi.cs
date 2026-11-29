@@ -97,6 +97,29 @@ internal sealed class FilePointApi : IDisposable
         return GetAccount();
     }
 
+    internal SavedConnection RenewSavedConnection(SavedConnection connection)
+    {
+        if (!string.Equals(connection.Address, ServerAddress.AbsoluteUri, StringComparison.Ordinal))
+            throw new ArgumentException("The saved sign-in belongs to a different server.");
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/renew");
+            using var response = client.Send(request);
+            // Older servers can still restore using their existing token or
+            // the encrypted remembered credentials.
+            if (response.StatusCode is not (HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed))
+            {
+                Check(response);
+                UseToken(response.Content.ReadAsStringAsync().GetAwaiter().GetResult().Trim());
+            }
+        }
+        catch (HttpRequestException error) when (connection.HasPassword && error.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            RestoreAccount(connection with { Token = client.DefaultRequestHeaders.Authorization?.Parameter });
+        }
+        return connection with { Token = client.DefaultRequestHeaders.Authorization?.Parameter };
+    }
+
     private static bool RequiresVerification(HttpResponseMessage response)
     {
         const string challenge = "OTP code is required for user";

@@ -41,11 +41,14 @@ internal partial class BrowserWindow : Window
     private BrowserLocation Location => Current.Location;
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-    internal BrowserWindow(BrowserStorage storage, bool restoreSession = true, DesktopAppearance? appearance = null, HomeLayout? homeLayout = null)
+    internal BrowserWindow(BrowserStorage storage, bool restoreSession = true, DesktopAppearance? appearance = null, HomeLayout? homeLayout = null,
+        string? sessionPath = null, Func<Uri, FilePointApi>? sessionApiFactory = null)
     {
         this.storage = storage;
         this.appearance = appearance ?? DesktopAppearance.Load();
         this.homeLayout = homeLayout ?? HomeLayout.Load();
+        this.sessionPath = sessionPath;
+        this.sessionApiFactory = sessionApiFactory ?? (uri => new FilePointApi(uri));
         InitializeComponent();
         Icon = BitmapFrame.Create(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "FilePoint.ico")));
         UiTheme.StyleCaption(this);
@@ -66,7 +69,7 @@ internal partial class BrowserWindow : Window
                 StatusText.Text = "Cancel or finish the transfer before closing FilePoint Desktop.";
                 return;
             }
-            closed = true; updateTimer.Stop(); glassTimer.Stop();
+            closed = true; updateTimer.Stop(); glassTimer.Stop(); StopSessionTimers();
             navigationCancellation.Cancel(); artworkLoading?.Cancel();
             loading?.Cancel(); preview?.Cancel();
             watcher?.Dispose(); refreshTimer.Stop();
@@ -499,26 +502,6 @@ internal partial class BrowserWindow : Window
         args.Handled = true;
     }
 
-    private async Task RestoreConnection()
-    {
-        connecting = true;
-        ConnectionButton.IsEnabled = false;
-        FilePointApi? api = null;
-        try
-        {
-            var saved = SavedConnection.Load();
-            if (saved is null) return;
-            api = new FilePointApi(new Uri(saved.Address));
-            var account = await Task.Run(() => api.RestoreAccount(saved));
-            if (closed) return;
-            storage.Connect(api, account, new Uri(saved.Address).Host); api = null;
-            ConnectionButton.ToolTip = storage.Account!.Username + " · Server"; BuildSidebar();
-            if (Location.IsDashboard) await LoadFolder();
-        }
-        catch (Exception) { if (!closed) SetStatus("Local files are ready. Connect server to sign in again."); }
-        finally { api?.Dispose(); connecting = false; ConnectionButton.IsEnabled = true; }
-    }
-
     private void ConnectServer(object sender, RoutedEventArgs args)
     {
         if (connecting || operation is not null) return;
@@ -533,7 +516,8 @@ internal partial class BrowserWindow : Window
             if (operation is not null) return;
             try
             {
-                SavedConnection.Forget();
+                SavedConnection.Forget(sessionPath);
+                StopSessionTimers();
                 loading?.Cancel(); preview?.Cancel();
                 storage.Disconnect(); ConnectionButton.ToolTip = "Connect server"; BuildSidebar();
                 await Navigate(BrowserLocation.DesktopHome);
@@ -549,13 +533,16 @@ internal partial class BrowserWindow : Window
         if (connecting || operation is not null) return;
         // Stop previews/listings before changing the authenticated connection.
         loading?.Cancel(); preview?.Cancel(); artworkLoading?.Cancel();
+        StopSessionTimers();
         var dialog = new ConnectionWindow { Owner = this };
         if (dialog.ShowDialog() == true && dialog.Api is { } api && dialog.Account is { } account)
         {
             storage.Connect(api, account, dialog.Server!);
+            StartRememberedSession();
             ConnectionButton.ToolTip = account.Username + " · Server"; BuildSidebar();
             await Navigate(new(null));
         }
+        else if (storage.Connected) StartRememberedSession();
     }
 }
 

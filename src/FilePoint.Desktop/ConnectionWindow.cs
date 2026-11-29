@@ -12,7 +12,7 @@ internal sealed class ConnectionWindow : Window
     private readonly TextBox username = new();
     private readonly PasswordBox password = new();
     private readonly TextBox otp = new();
-    private readonly CheckBox remember = new() { Content = "Keep me signed in on this PC", Margin = new Thickness(0, 16, 0, 0) };
+    private readonly CheckBox remember = new() { Content = "Keep me signed in on this PC", IsChecked = true, Margin = new Thickness(0, 16, 0, 0) };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 0) };
     private readonly Button connect = new() { Content = "Connect", IsDefault = true, Margin = new Thickness(0, 18, 0, 0) };
     private bool busy;
@@ -59,7 +59,7 @@ internal sealed class ConnectionWindow : Window
             string token = "";
             var account = await Task.Run(() => { token = api.Login(user, secret, code); return api.GetAccount(); });
             if (account.Scopes is not { Length: > 0 }) throw new InvalidOperationException("This account has no storage sources.");
-            if (remember.IsChecked == true) new SavedConnection(uri.AbsoluteUri, token).Save();
+            if (remember.IsChecked == true) new SavedConnection(uri.AbsoluteUri, token, user, secret).Save();
             else SavedConnection.Forget();
             Api = api; api = null; Account = account; Server = uri.Host;
             password.Clear(); busy = false; DialogResult = true;

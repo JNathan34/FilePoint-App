@@ -48,6 +48,7 @@ internal static class Program
                 return 0;
             }
             if (args.Contains("--server-live")) { ServerSignInTests.Live(Path.Combine(root, "live-home.json")); return 0; }
+            if (args.Contains("--session-live")) { SessionTests.Live(); return 0; }
             if (args.Contains("--updates-live")) { UpdateTests.Live().GetAwaiter().GetResult(); return 0; }
             UpdateTests.Run().GetAwaiter().GetResult();
             HomeLayoutTests.Run(root);
@@ -188,6 +189,8 @@ internal static class Program
             try
             {
                 await GlassBackdropTests.Run(window);
+                SessionTests.Run(root);
+                await SessionTests.Reconnect(window, root);
                 await ServerSignInTests.WorkerArtwork();
                 await SidebarTests.Run(Path.Combine(root, "sidebar-home.json"));
                 int editorSnapshot = Array.IndexOf(args, "--render-home-editor");

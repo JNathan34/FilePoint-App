@@ -51,6 +51,7 @@ internal sealed class BrowserStorage : IDisposable
     internal string? Server { get; private set; }
     internal string? AccountIdentity { get; private set; }
     internal bool Connected => api is not null;
+    internal SavedConnection RenewSavedConnection(SavedConnection connection) => Api.RenewSavedConnection(connection);
 
     internal void Disconnect()
     {

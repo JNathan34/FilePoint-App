@@ -36,12 +36,11 @@ internal sealed record SavedConnection(string Address, string? Token, string? Us
 
     public override string ToString() => nameof(SavedConnection);
 
-    internal static void Forget()
+    internal static void Forget(string? path = null)
     {
-        if (!Directory.Exists(DesktopPaths.DataPath))
-            return;
-
-        File.Delete(PathName);
-        File.Delete(PathName + ".tmp");
+        path ??= PathName;
+        if (!Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(path)))) return;
+        File.Delete(path);
+        File.Delete(path + ".tmp");
     }
 }

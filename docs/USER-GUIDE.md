@@ -65,3 +65,7 @@ Open the **Settings** cog and choose **Customise Home**. Select a section on the
 Use **Settings > Pin folder** to choose local folders and a destination section, or right-click a local/server folder in the file list and choose **Pin folder to Home**. The More menu also offers **Pin current folder to Home**. Choose the destination section when asked. Right-click Home cards for rename, visibility and ordering controls. Drag cards within or between sections, and drag section headings to reorder sections. Click a section heading to collapse or expand it.
 
 The editor also controls columns, compact cards, details, capacity bars and disconnected drives. Click **Save changes** to apply edits or **Cancel** to discard them. **Reset layout** restores the default sections and keeps your pins. Home saves locally with a previous-version backup; server pins stay separate for each signed-in account. Appearance settings, including blur, are stored separately.
+
+### Staying signed in
+
+Keep me signed in is enabled by default when connecting to FilePoint. Your remembered sign-in is protected by Windows encryption for your user account. Desktop renews the server session at startup, every 30 minutes and before updating. Temporary server/network outages retain the saved connection and retry automatically. Use **Disconnect and forget sign-in** to remove it. If the server requires a new verification code, reconnect to complete verification.
