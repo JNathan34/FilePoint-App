@@ -113,9 +113,11 @@ internal sealed class BrowserStorage : IDisposable
         var loader = folderIcons ?? new FolderIcons();
         var currentApi = Api;
         var currentAccount = Account;
+        bool deviceGroup = false;
         try
         {
             var manifest = currentApi.GetIcons(location.Source ?? "Home", location.RemotePath);
+            deviceGroup = location.IsServerHome && manifest.Storage?.ContainsKey("Connected devices") == true;
             foreach (var pair in manifest.Icons ?? [])
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -124,6 +126,8 @@ internal sealed class BrowserStorage : IDisposable
             }
         }
         catch (Exception error) when (error is IOException or System.Net.Http.HttpRequestException or System.Text.Json.JsonException or ObjectDisposedException) { }
+        if (location.IsServerHome && (deviceGroup || currentAccount?.Scopes.Any(scope => scope.Name == "Connected devices") == true))
+            result.TryAdd("Connected devices", BrowserIcons.Place("device"));
         if (location.IsServerHome)
             foreach (var scope in (currentAccount?.Scopes ?? []).Where(scope => !scope.Name.Equals("Home", StringComparison.OrdinalIgnoreCase)))
             {

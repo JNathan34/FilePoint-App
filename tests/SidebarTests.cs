@@ -36,6 +36,7 @@ internal static class SidebarTests
             await Until(() => Descendants(child).OfType<Image>().Any(image => ReferenceEquals(image.Source, BrowserIcons.ContentSymbol("person"))));
             var scoped = await Task.Run(() => storage.FolderArtwork(new BrowserLocation(null), CancellationToken.None));
             Require(ReferenceEquals(scoped["Server drive"], BrowserIcons.ContentSymbol("hard_drive")), "Direct source and sidebar use the same server icon");
+            Require(ReferenceEquals(scoped["Connected devices"], BrowserIcons.Place("device")), "Connected devices uses the web device artwork rather than a folder");
             foreach (int width in new[] { 720, 1180 })
             {
                 window.Width = width; await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); window.UpdateLayout();
@@ -80,7 +81,7 @@ internal static class SidebarTests
             Require(request.Headers.Authorization?.Parameter == "test.header.signature", "Server navigation stays authenticated");
             object response;
             if (request.RequestUri!.AbsolutePath == "/__foldericons/icons")
-                response = new { icons = new System.Collections.Generic.Dictionary<string, object> { ["Server drive"] = new { material = "hard_drive" }, ["Nested"] = new { material = "person" } } };
+                response = new { icons = new System.Collections.Generic.Dictionary<string, object> { ["Server drive"] = new { material = "hard_drive" }, ["Nested"] = new { material = "person" } }, storage = new System.Collections.Generic.Dictionary<string, object> { ["Connected devices"] = new { category = "folder", total = 1000000, free = 1000000 } } };
             else if (request.RequestUri.AbsolutePath == "/api/resources")
             {
                 string query = Uri.UnescapeDataString(request.RequestUri.Query);

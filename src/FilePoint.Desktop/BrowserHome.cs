@@ -138,7 +138,7 @@ internal partial class BrowserWindow
                     foreach (var (name, location) in entries)
                     {
                         double? used = null; string detail = "FilePoint server";
-                        if (volumes.TryGetValue(name, out var volume) && volume.Total > 0)
+                        if (volumes.TryGetValue(name, out var volume) && volume.Category == "drive" && volume.Total > 0)
                         {
                             used = 100.0 * (volume.Total - volume.Free) / volume.Total;
                             detail = BrowserEntry.FormatSize(volume.Free) + " free of " + BrowserEntry.FormatSize(volume.Total);
